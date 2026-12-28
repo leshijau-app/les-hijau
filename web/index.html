@@ -62,7 +62,7 @@ header.top{background:var(--hdr);color:var(--onhdr)}
 .stext{flex:1;min-width:0;line-height:1.25}.stext b{font-weight:700}.stext span{color:var(--mut);margin-left:6px}
 .syncbar[data-s=error]{background:#fdecea}.syncbar[data-s=offline]{background:#f1f4f3}
 .sbtn{border:1px solid var(--line);background:var(--card);color:var(--on);font-weight:700;border-radius:99px;min-height:36px;padding:4px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;flex:none}
-.sbtn svg{width:16px;height:16px}.sbtn[disabled]{opacity:.55;cursor:default}
+.sbtn svg{width:16px;height:16px}.sbtn[disabled]{opacity:.55;cursor:default}.sbtn[hidden]{display:none}
 .syncbar[data-s=sync] .sbtn svg{animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 .sprog{height:3px;background:transparent;overflow:hidden}.sprog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 .syncbar[data-s=sync] .sprog i.ind{width:30%!important;animation:ind 1.2s ease-in-out infinite}@keyframes ind{0%{margin-left:-30%}100%{margin-left:100%}}
