@@ -1,0 +1,21 @@
+{
+  "name": "les-hijau",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Les Hijau: administrasi & keuangan les (PWA + APK Android, offline-first, Google Sheet)",
+  "scripts": {
+    "dev": "node test/server.js",
+    "test": "node test/unit.js",
+    "android:add": "cap add android",
+    "android:icons": "capacitor-assets generate --android --iconBackgroundColor '#ffffff' --splashBackgroundColor '#ffffff'",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

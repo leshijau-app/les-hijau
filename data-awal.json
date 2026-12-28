@@ -1,0 +1,1693 @@
+{
+ "app": "Les Hijau",
+ "catatan": "Data contoh dari versi sebelumnya. Bisa dihapus lewat Pengaturan > Data contoh.",
+ "bayar": {
+  "db-2026-07-dm-1": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 15000,
+     "n": "MTK TK"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-07",
+   "petugas": "Wati",
+   "sid": "dm-1",
+   "spp": 250000,
+   "tgl": "2026-07-03",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-10": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-07",
+   "petugas": "Wati",
+   "sid": "dm-10",
+   "spp": 350000,
+   "tgl": "2026-07-11",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-2": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 18000,
+     "n": "Buku 1"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-07",
+   "petugas": "Wati",
+   "sid": "dm-2",
+   "spp": 250000,
+   "tgl": "2026-07-04",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-3": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 30000,
+     "n": "B.ING TK"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-07",
+   "petugas": "Wati",
+   "sid": "dm-3",
+   "spp": 250000,
+   "tgl": "2026-07-06",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-4": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 15000,
+     "n": "MTK TK"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-07",
+   "petugas": "Darsih",
+   "sid": "dm-4",
+   "spp": 250000,
+   "tgl": "2026-07-06",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-5": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-07",
+   "petugas": "Wati",
+   "sid": "dm-5",
+   "spp": 300000,
+   "tgl": "2026-07-08",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-6": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-07",
+   "petugas": "Wati",
+   "sid": "dm-6",
+   "spp": 300000,
+   "tgl": "2026-07-11",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-7": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-07",
+   "petugas": "Darsih",
+   "sid": "dm-7",
+   "spp": 300000,
+   "tgl": "2026-07-07",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-8": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-07",
+   "petugas": "Darsih",
+   "sid": "dm-8",
+   "spp": 350000,
+   "tgl": "2026-07-02",
+   "tipe": "bayar"
+  },
+  "db-2026-07-dm-9": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 75000,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-07",
+   "petugas": "Wati",
+   "sid": "dm-9",
+   "spp": 350000,
+   "tgl": "2026-07-09",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-1": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 18000,
+     "n": "Buku 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-1",
+   "spp": 250000,
+   "tgl": "2026-08-06",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-10": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-10",
+   "spp": 350000,
+   "tgl": "2026-08-07",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-2": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-2",
+   "spp": 250000,
+   "tgl": "2026-08-03",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-3": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-3",
+   "spp": 250000,
+   "tgl": "2026-08-12",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-4": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-4",
+   "spp": 250000,
+   "tgl": "2026-08-10",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-5": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-5",
+   "spp": 300000,
+   "tgl": "2026-08-08",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-6": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-6",
+   "spp": 300000,
+   "tgl": "2026-08-03",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-7": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-08",
+   "petugas": "Wati",
+   "sid": "dm-7",
+   "spp": 300000,
+   "tgl": "2026-08-01",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-8": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-08",
+   "petugas": "Darsih",
+   "sid": "dm-8",
+   "spp": 350000,
+   "tgl": "2026-08-06",
+   "tipe": "bayar"
+  },
+  "db-2026-08-dm-9": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-08",
+   "petugas": "Darsih",
+   "sid": "dm-9",
+   "spp": 350000,
+   "tgl": "2026-08-01",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-1": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-09",
+   "petugas": "Wati",
+   "sid": "dm-1",
+   "spp": 250000,
+   "tgl": "2026-09-04",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-10": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-09",
+   "petugas": "Wati",
+   "sid": "dm-10",
+   "spp": 350000,
+   "tgl": "2026-09-06",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-2": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-09",
+   "petugas": "Wati",
+   "sid": "dm-2",
+   "spp": 250000,
+   "tgl": "2026-09-09",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-3": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-09",
+   "petugas": "Darsih",
+   "sid": "dm-3",
+   "spp": 250000,
+   "tgl": "2026-09-09",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-4": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-09",
+   "petugas": "Wati",
+   "sid": "dm-4",
+   "spp": 250000,
+   "tgl": "2026-09-05",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-5": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-09",
+   "petugas": "Wati",
+   "sid": "dm-5",
+   "spp": 300000,
+   "tgl": "2026-09-03",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-6": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-09",
+   "petugas": "Wati",
+   "sid": "dm-6",
+   "spp": 300000,
+   "tgl": "2026-09-05",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-7": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-09",
+   "petugas": "Wati",
+   "sid": "dm-7",
+   "spp": 300000,
+   "tgl": "2026-09-08",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-8": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-09",
+   "petugas": "Darsih",
+   "sid": "dm-8",
+   "spp": 350000,
+   "tgl": "2026-09-02",
+   "tipe": "bayar"
+  },
+  "db-2026-09-dm-9": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-09",
+   "petugas": "Darsih",
+   "sid": "dm-9",
+   "spp": 350000,
+   "tgl": "2026-09-02",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-1": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-10",
+   "petugas": "Wati",
+   "sid": "dm-1",
+   "spp": 250000,
+   "tgl": "2026-10-02",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-10": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-10",
+   "petugas": "Darsih",
+   "sid": "dm-10",
+   "spp": 350000,
+   "tgl": "2026-10-05",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-2": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 18000,
+     "n": "Buku 2"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-10",
+   "petugas": "Wati",
+   "sid": "dm-2",
+   "spp": 250000,
+   "tgl": "2026-10-06",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-3": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-10",
+   "petugas": "Wati",
+   "sid": "dm-3",
+   "spp": 250000,
+   "tgl": "2026-10-05",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-4": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 15000,
+     "n": "MTK TK"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-10",
+   "petugas": "Darsih",
+   "sid": "dm-4",
+   "spp": 250000,
+   "tgl": "2026-10-11",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-5": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-10",
+   "petugas": "Wati",
+   "sid": "dm-5",
+   "spp": 300000,
+   "tgl": "2026-10-08",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-6": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-10",
+   "petugas": "Darsih",
+   "sid": "dm-6",
+   "spp": 300000,
+   "tgl": "2026-10-10",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-7": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "Sakit (contoh)",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-10",
+   "petugas": "",
+   "sid": "dm-7",
+   "spp": 0,
+   "tgl": "2026-10-01",
+   "tipe": "cuti"
+  },
+  "db-2026-10-dm-8": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-10",
+   "petugas": "Wati",
+   "sid": "dm-8",
+   "spp": 350000,
+   "tgl": "2026-10-05",
+   "tipe": "bayar"
+  },
+  "db-2026-10-dm-9": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-10",
+   "petugas": "Wati",
+   "sid": "dm-9",
+   "spp": 350000,
+   "tgl": "2026-10-03",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-1": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-11",
+   "petugas": "Wati",
+   "sid": "dm-1",
+   "spp": 250000,
+   "tgl": "2026-11-01",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-10": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-11",
+   "petugas": "Darsih",
+   "sid": "dm-10",
+   "spp": 350000,
+   "tgl": "2026-11-08",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-2": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-11",
+   "petugas": "Darsih",
+   "sid": "dm-2",
+   "spp": 250000,
+   "tgl": "2026-11-10",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-3": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 30000,
+     "n": "B.ING TK"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-11",
+   "petugas": "Wati",
+   "sid": "dm-3",
+   "spp": 250000,
+   "tgl": "2026-11-03",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-4": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-11",
+   "petugas": "Darsih",
+   "sid": "dm-4",
+   "spp": 250000,
+   "tgl": "2026-11-07",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-5": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-11",
+   "petugas": "Wati",
+   "sid": "dm-5",
+   "spp": 300000,
+   "tgl": "2026-11-09",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-6": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-11",
+   "petugas": "Wati",
+   "sid": "dm-6",
+   "spp": 300000,
+   "tgl": "2026-11-12",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-7": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-11",
+   "petugas": "Wati",
+   "sid": "dm-7",
+   "spp": 300000,
+   "tgl": "2026-11-01",
+   "tipe": "bayar"
+  },
+  "db-2026-11-dm-8": {
+   "at": 0,
+   "buku": [
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    }
+   ],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-11",
+   "petugas": "Darsih",
+   "sid": "dm-8",
+   "spp": 350000,
+   "tgl": "2026-11-12",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-1": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-12",
+   "petugas": "Darsih",
+   "sid": "dm-1",
+   "spp": 250000,
+   "tgl": "2026-12-02",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-10": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-12",
+   "petugas": "Wati",
+   "sid": "dm-10",
+   "spp": 350000,
+   "tgl": "2026-12-12",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-2": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "Bayar separuh dulu",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-12",
+   "petugas": "Darsih",
+   "sid": "dm-2",
+   "spp": 125000,
+   "tgl": "2026-12-14",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-3": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-12",
+   "petugas": "Wati",
+   "sid": "dm-3",
+   "spp": 250000,
+   "tgl": "2026-12-14",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-5": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-12",
+   "petugas": "Darsih",
+   "sid": "dm-5",
+   "spp": 300000,
+   "tgl": "2026-12-18",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-6": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "Bayar separuh dulu",
+   "lain": 0,
+   "metode": "TF NIA",
+   "per": "2026-12",
+   "petugas": "Darsih",
+   "sid": "dm-6",
+   "spp": 150000,
+   "tgl": "2026-12-18",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-7": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "Tunai",
+   "per": "2026-12",
+   "petugas": "Darsih",
+   "sid": "dm-7",
+   "spp": 300000,
+   "tgl": "2026-12-18",
+   "tipe": "bayar"
+  },
+  "db-2026-12-dm-8": {
+   "at": 0,
+   "buku": [],
+   "daftar": 0,
+   "dummy": true,
+   "ket": "",
+   "lain": 0,
+   "metode": "TF CLAU",
+   "per": "2026-12",
+   "petugas": "Wati",
+   "sid": "dm-8",
+   "spp": 350000,
+   "tgl": "2026-12-06",
+   "tipe": "bayar"
+  }
+ },
+ "keluar": {
+  "dk-2026-07-atk": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 85000,
+   "kat": "ATK",
+   "ket": "Kertas, pensil, spidol (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-08"
+  },
+  "dk-2026-07-buku": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 650000,
+   "kat": "Buku & modul",
+   "ket": "Stok buku Calistung & Primary (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-03"
+  },
+  "dk-2026-07-dg-1": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-1",
+   "jml": 500000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Rina (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-25"
+  },
+  "dk-2026-07-dg-2": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-2",
+   "jml": 600000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Andi (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-25"
+  },
+  "dk-2026-07-dg-3": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-3",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Sari (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-25"
+  },
+  "dk-2026-07-dg-4": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-4",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Yoga (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-25"
+  },
+  "dk-2026-07-dg-5": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-5",
+   "jml": 400000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Lestari (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-25"
+  },
+  "dk-2026-07-listrik": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 250000,
+   "kat": "Listrik & air",
+   "ket": "Token listrik & air (contoh)",
+   "per": "2026-07",
+   "tgl": "2026-07-05"
+  },
+  "dk-2026-08-atk": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 85000,
+   "kat": "ATK",
+   "ket": "Kertas, pensil, spidol (contoh)",
+   "per": "2026-08",
+   "tgl": "2026-08-08"
+  },
+  "dk-2026-08-dg-1": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-1",
+   "jml": 500000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Rina (contoh)",
+   "per": "2026-08",
+   "tgl": "2026-08-25"
+  },
+  "dk-2026-08-dg-2": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-2",
+   "jml": 600000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Andi (contoh)",
+   "per": "2026-08",
+   "tgl": "2026-08-25"
+  },
+  "dk-2026-08-dg-3": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-3",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Sari (contoh)",
+   "per": "2026-08",
+   "tgl": "2026-08-25"
+  },
+  "dk-2026-08-dg-4": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-4",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Yoga (contoh)",
+   "per": "2026-08",
+   "tgl": "2026-08-25"
+  },
+  "dk-2026-08-dg-5": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-5",
+   "jml": 400000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Lestari (contoh)",
+   "per": "2026-08",
+   "tgl": "2026-08-25"
+  },
+  "dk-2026-08-listrik": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 275000,
+   "kat": "Listrik & air",
+   "ket": "Token listrik & air (contoh)",
+   "per": "2026-08",
+   "tgl": "2026-08-05"
+  },
+  "dk-2026-09-atk": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 85000,
+   "kat": "ATK",
+   "ket": "Kertas, pensil, spidol (contoh)",
+   "per": "2026-09",
+   "tgl": "2026-09-08"
+  },
+  "dk-2026-09-dg-1": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-1",
+   "jml": 500000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Rina (contoh)",
+   "per": "2026-09",
+   "tgl": "2026-09-25"
+  },
+  "dk-2026-09-dg-2": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-2",
+   "jml": 600000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Andi (contoh)",
+   "per": "2026-09",
+   "tgl": "2026-09-25"
+  },
+  "dk-2026-09-dg-3": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-3",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Sari (contoh)",
+   "per": "2026-09",
+   "tgl": "2026-09-25"
+  },
+  "dk-2026-09-dg-4": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-4",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Yoga (contoh)",
+   "per": "2026-09",
+   "tgl": "2026-09-25"
+  },
+  "dk-2026-09-dg-5": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-5",
+   "jml": 400000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Lestari (contoh)",
+   "per": "2026-09",
+   "tgl": "2026-09-25"
+  },
+  "dk-2026-09-listrik": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 275000,
+   "kat": "Listrik & air",
+   "ket": "Token listrik & air (contoh)",
+   "per": "2026-09",
+   "tgl": "2026-09-05"
+  },
+  "dk-2026-10-atk": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 150000,
+   "kat": "ATK",
+   "ket": "Kertas, pensil, spidol (contoh)",
+   "per": "2026-10",
+   "tgl": "2026-10-08"
+  },
+  "dk-2026-10-dg-1": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-1",
+   "jml": 500000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Rina (contoh)",
+   "per": "2026-10",
+   "tgl": "2026-10-25"
+  },
+  "dk-2026-10-dg-2": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-2",
+   "jml": 600000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Andi (contoh)",
+   "per": "2026-10",
+   "tgl": "2026-10-25"
+  },
+  "dk-2026-10-dg-3": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-3",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Sari (contoh)",
+   "per": "2026-10",
+   "tgl": "2026-10-25"
+  },
+  "dk-2026-10-dg-4": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-4",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Yoga (contoh)",
+   "per": "2026-10",
+   "tgl": "2026-10-25"
+  },
+  "dk-2026-10-dg-5": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-5",
+   "jml": 400000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Lestari (contoh)",
+   "per": "2026-10",
+   "tgl": "2026-10-25"
+  },
+  "dk-2026-10-listrik": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 275000,
+   "kat": "Listrik & air",
+   "ket": "Token listrik & air (contoh)",
+   "per": "2026-10",
+   "tgl": "2026-10-05"
+  },
+  "dk-2026-11-atk": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 85000,
+   "kat": "ATK",
+   "ket": "Kertas, pensil, spidol (contoh)",
+   "per": "2026-11",
+   "tgl": "2026-11-08"
+  },
+  "dk-2026-11-dg-1": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-1",
+   "jml": 500000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Rina (contoh)",
+   "per": "2026-11",
+   "tgl": "2026-11-25"
+  },
+  "dk-2026-11-dg-2": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-2",
+   "jml": 600000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Andi (contoh)",
+   "per": "2026-11",
+   "tgl": "2026-11-25"
+  },
+  "dk-2026-11-dg-3": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-3",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Sari (contoh)",
+   "per": "2026-11",
+   "tgl": "2026-11-25"
+  },
+  "dk-2026-11-dg-4": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-4",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Yoga (contoh)",
+   "per": "2026-11",
+   "tgl": "2026-11-25"
+  },
+  "dk-2026-11-dg-5": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-5",
+   "jml": 400000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Lestari (contoh)",
+   "per": "2026-11",
+   "tgl": "2026-11-25"
+  },
+  "dk-2026-11-listrik": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 300000,
+   "kat": "Listrik & air",
+   "ket": "Token listrik & air (contoh)",
+   "per": "2026-11",
+   "tgl": "2026-11-05"
+  },
+  "dk-2026-12-atk": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 150000,
+   "kat": "ATK",
+   "ket": "Kertas, pensil, spidol (contoh)",
+   "per": "2026-12",
+   "tgl": "2026-12-08"
+  },
+  "dk-2026-12-dg-1": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-1",
+   "jml": 500000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Rina (contoh)",
+   "per": "2026-12",
+   "tgl": "2026-12-20"
+  },
+  "dk-2026-12-dg-2": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-2",
+   "jml": 600000,
+   "kat": "Honor guru",
+   "ket": "Honor Pak Andi (contoh)",
+   "per": "2026-12",
+   "tgl": "2026-12-20"
+  },
+  "dk-2026-12-dg-3": {
+   "at": 0,
+   "dummy": true,
+   "guru": "dg-3",
+   "jml": 450000,
+   "kat": "Honor guru",
+   "ket": "Honor Bu Sari (contoh)",
+   "per": "2026-12",
+   "tgl": "2026-12-20"
+  },
+  "dk-2026-12-listrik": {
+   "at": 0,
+   "dummy": true,
+   "guru": "",
+   "jml": 275000,
+   "kat": "Listrik & air",
+   "ket": "Token listrik & air (contoh)",
+   "per": "2026-12",
+   "tgl": "2026-12-05"
+  }
+ },
+ "murid": {
+  "dm-1": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-1",
+   "hp": "",
+   "induk": 1,
+   "kat": "Calistung",
+   "kelas": "B",
+   "lokasi": "Pusat",
+   "masuk": "2026-07",
+   "nama": "Aqila (contoh)",
+   "ortu": "Ibu Rahma",
+   "sekolah": "TK Pelita",
+   "status": "aktif",
+   "tarif": 250000
+  },
+  "dm-10": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-3",
+   "hp": "",
+   "induk": 10,
+   "kat": "SMP",
+   "kelas": "9",
+   "lokasi": "Pusat",
+   "masuk": "2026-07",
+   "nama": "Jasmine (contoh)",
+   "ortu": "Bapak Arif",
+   "sekolah": "SMPN 1 Serang",
+   "status": "aktif",
+   "tarif": 350000
+  },
+  "dm-2": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-5",
+   "hp": "",
+   "induk": 2,
+   "kat": "Calistung",
+   "kelas": "A",
+   "lokasi": "Cabang",
+   "masuk": "2026-07",
+   "nama": "Bima (contoh)",
+   "ortu": "Bapak Joko",
+   "sekolah": "TK Al-Ikhlas",
+   "status": "aktif",
+   "tarif": 250000
+  },
+  "dm-3": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-1",
+   "hp": "",
+   "induk": 3,
+   "kat": "Calistung",
+   "kelas": "B",
+   "lokasi": "Pusat",
+   "masuk": "2026-07",
+   "nama": "Citra (contoh)",
+   "ortu": "Ibu Dewi",
+   "sekolah": "TK Pelita",
+   "status": "aktif",
+   "tarif": 250000
+  },
+  "dm-4": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-5",
+   "hp": "",
+   "induk": 4,
+   "kat": "Calistung",
+   "kelas": "",
+   "lokasi": "Cabang",
+   "masuk": "2026-07",
+   "nama": "Dimas (contoh)",
+   "ortu": "Ibu Nur",
+   "sekolah": "Les Hijau",
+   "status": "aktif",
+   "tarif": 250000
+  },
+  "dm-5": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-2",
+   "hp": "",
+   "induk": 5,
+   "kat": "SD",
+   "kelas": "3",
+   "lokasi": "Pusat",
+   "masuk": "2026-07",
+   "nama": "Elang (contoh)",
+   "ortu": "Bapak Hadi",
+   "sekolah": "SDN 2 Serang",
+   "status": "aktif",
+   "tarif": 300000
+  },
+  "dm-6": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-3",
+   "hp": "",
+   "induk": 6,
+   "kat": "SD",
+   "kelas": "4",
+   "lokasi": "Pusat",
+   "masuk": "2026-07",
+   "nama": "Fatimah (contoh)",
+   "ortu": "Ibu Yuli",
+   "sekolah": "SD IT Insan",
+   "status": "aktif",
+   "tarif": 300000
+  },
+  "dm-7": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-5",
+   "hp": "",
+   "induk": 7,
+   "kat": "SD",
+   "kelas": "5",
+   "lokasi": "Cabang",
+   "masuk": "2026-07",
+   "nama": "Gilang (contoh)",
+   "ortu": "Bapak Tono",
+   "sekolah": "SDN 1 Serang",
+   "status": "aktif",
+   "tarif": 300000
+  },
+  "dm-8": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-4",
+   "hp": "",
+   "induk": 8,
+   "kat": "SMP",
+   "kelas": "7",
+   "lokasi": "Pusat",
+   "masuk": "2026-07",
+   "nama": "Hafiz (contoh)",
+   "ortu": "Ibu Wulan",
+   "sekolah": "SMPN 3 Serang",
+   "status": "aktif",
+   "tarif": 350000
+  },
+  "dm-9": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "guru": "dg-2",
+   "hp": "089694046469",
+   "induk": 9,
+   "kat": "SMP",
+   "kelas": "8",
+   "lokasi": "Cabang",
+   "masuk": "2026-07",
+   "nama": "Intan (contoh)",
+   "ortu": "Ibu Siska",
+   "sekolah": "SMP IT Insan",
+   "status": "aktif",
+   "tarif": 350000
+  }
+ },
+ "guru": {
+  "dg-1": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "honor": 500000,
+   "hp": "",
+   "kat": [
+    "Calistung"
+   ],
+   "lokasi": [
+    "Pusat"
+   ],
+   "mapel": "Calistung",
+   "nama": "Bu Rina (contoh)",
+   "status": "aktif"
+  },
+  "dg-2": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "honor": 600000,
+   "hp": "",
+   "kat": [
+    "SD",
+    "SMP"
+   ],
+   "lokasi": [
+    "Pusat",
+    "Cabang"
+   ],
+   "mapel": "Matematika",
+   "nama": "Pak Andi (contoh)",
+   "status": "aktif"
+  },
+  "dg-3": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "honor": 450000,
+   "hp": "",
+   "kat": [
+    "SD",
+    "SMP"
+   ],
+   "lokasi": [
+    "Pusat",
+    "Cabang"
+   ],
+   "mapel": "Bahasa Inggris",
+   "nama": "Bu Sari (contoh)",
+   "status": "aktif"
+  },
+  "dg-4": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "honor": 450000,
+   "hp": "",
+   "kat": [
+    "SMP"
+   ],
+   "lokasi": [
+    "Pusat"
+   ],
+   "mapel": "IPA",
+   "nama": "Pak Yoga (contoh)",
+   "status": "aktif"
+  },
+  "dg-5": {
+   "catatan": "Data contoh",
+   "dummy": true,
+   "honor": 400000,
+   "hp": "",
+   "kat": [
+    "Calistung",
+    "SD"
+   ],
+   "lokasi": [
+    "Cabang"
+   ],
+   "mapel": "Calistung & tematik SD",
+   "nama": "Bu Lestari (contoh)",
+   "status": "aktif"
+  }
+ },
+ "config": {
+  "main": {
+   "buku": [
+    {
+     "h": 18000,
+     "n": "Buku 1"
+    },
+    {
+     "h": 18000,
+     "n": "Buku 2"
+    },
+    {
+     "h": 18000,
+     "n": "Buku 3"
+    },
+    {
+     "h": 18000,
+     "n": "Buku 4"
+    },
+    {
+     "h": 15000,
+     "n": "MTK TK"
+    },
+    {
+     "h": 30000,
+     "n": "B.ING TK"
+    },
+    {
+     "h": 50000,
+     "n": "Primary 1"
+    },
+    {
+     "h": 10000,
+     "n": "kill"
+    }
+   ],
+   "daftar": 75000,
+   "jatuhTempo": 10,
+   "kategoriKeluar": [
+    "Honor guru",
+    "Buku & modul",
+    "Sewa tempat",
+    "Listrik & air",
+    "ATK",
+    "Lainnya"
+   ],
+   "logo": "pensil",
+   "lokasi": [
+    "Pusat",
+    "Cabang"
+   ],
+   "metode": [
+    "Tunai",
+    "TF NIA",
+    "TF CLAU"
+   ],
+   "mulai": "2026-07",
+   "nama": "Les Hijau",
+   "petugas": [
+    "Wati",
+    "Darsih"
+   ],
+   "tarif": {
+    "Calistung": 250000,
+    "SD": 0,
+    "SMP": 0
+   },
+   "tema": "daun",
+   "template": "Assalamualaikum Bapak/Ibu {ortu}, kami dari {les} ingin mengingatkan pembayaran les ananda {nama} untuk bulan {bulan} sebesar {jumlah} belum kami terima.{tunggakan} Terima kasih 🙏"
+  }
+ }
+}

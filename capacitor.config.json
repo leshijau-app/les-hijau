@@ -1,0 +1,9 @@
+{
+  "appId": "id.leshijau.app",
+  "appName": "Les Hijau",
+  "webDir": "web",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
