@@ -52,7 +52,7 @@ Penyimpanan lokal (IndexedDB)
 4. Buka tab **Actions**. Dua proses berjalan otomatis setiap ada perubahan di branch `main`:
    - **Deploy web (GitHub Pages)** → alamat web muncul di Settings → Pages, misalnya `https://namaanda.github.io/les-hijau/`.
    - **Build APK** → buka run terbaru → bagian **Artifacts** → unduh **les-hijau-apk** (berisi `les-hijau.apk`).
-   - Bila membuat tag `v1.0.0` (Releases → Draft a new release), APK juga dilampirkan ke halaman rilis, lebih mudah dibagikan.
+   - Setiap perubahan juga menjadi rilis baru di halaman **Releases**. Tautan unduhan tetap: `https://github.com/leshijau-app/les-hijau/releases/latest/download/les-hijau.apk` (bisa dibuka langsung di HP, tanpa akun GitHub).
 
 ## Langkah 3 — Pasang di perangkat
 
