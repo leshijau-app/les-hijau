@@ -59,26 +59,29 @@ Penyimpanan lokal (IndexedDB)
 - **Laptop / HP lewat browser:** buka alamat GitHub Pages. Di Chrome pilih menu ⋮ → *Install app / Tambahkan ke layar utama*.
 - **HP Android (APK):** unduh `les-hijau.apk`, buka, izinkan *Install unknown apps* bila diminta.
 
-## Langkah 4 — Masuk dan mulai
+## Langkah 4 — Masuk dan mulai (versi 2)
 
-1. Buka aplikasi → menu **Akun saya** → isi **alamat server** (URL `/exec`) dan **OWNER_TOKEN** → Masuk.
-2. (Opsional) **Pengaturan → Sinkronisasi & cadangan → Impor data** → pilih `data-awal.json` untuk memuat data contoh. Hapus kapan saja lewat **Pengaturan → Data contoh**.
-3. Atur tarif, biaya daftar, buku, lokasi di **Pengaturan**.
-4. Isi data **Guru** dan **Murid**.
+1. Buka aplikasi. Pertama kali, aplikasi menampilkan **Buat akun Owner**: isi nama, username, password, dan **kode setup** (= nilai `OWNER_TOKEN` di Script Properties). Kode ini hanya dipakai sekali.
+2. Berikutnya cukup **masuk dengan username + password**. Alamat server sudah tertanam di `web/js/config.js`.
+3. Atur tarif, biaya daftar, buku, lokasi di **Pengaturan**, lalu isi data **Guru** dan **Murid**.
 
 ### Menambah akun guru / admin
 
-1. Pastikan gurunya sudah ada di menu **Guru**.
-2. Menu **Akun → Buat akun guru**: isi nama, pilih data guru, centang **Jadikan admin** bila perlu.
-3. Aplikasi menampilkan pesan berisi alamat server + token (hanya sekali). Klik **Salin pesan** dan kirim lewat WhatsApp.
-4. Guru membuka aplikasi → **Akun saya** → isi keduanya.
-5. Token bisa dibuat ulang, akun bisa dinonaktifkan atau dihapus kapan saja; token lama langsung tidak berlaku.
+1. Pastikan gurunya sudah ada di **Database → Guru**.
+2. **Pengaturan → Akun & hak akses → +**: isi nama, pilih data guru, username, centang **Jadikan admin** bila perlu.
+3. Password awal selalu **krakatau123**. Pesan berisi alamat, username, dan password disalin otomatis untuk dikirim lewat WhatsApp.
+4. Saat pertama masuk, guru **wajib membuat password baru**.
+5. Lupa password: Owner menekan **Reset password** (kembali ke krakatau123, sesi lama otomatis keluar).
 
 | Peran | Melihat | Mengubah |
 |---|---|---|
-| Owner | Semua, termasuk Laba rugi, Pengaturan, Akun | Semua |
-| Guru | Murid yang ia ajar + status SPP, honor miliknya (server hanya mengirim data itu) | — |
-| Guru + Admin | Menu guru + Dashboard, pembayaran, murid, guru, pengingat, pengeluaran | Pembayaran, bukti, murid, guru, pengeluaran |
+| Owner | Semua, termasuk Laba rugi, Pengaturan, Akun, Activity log, Ekspor | Semua |
+| Guru · Admin | Dashboard, pembayaran, database murid & guru, pengeluaran, kelas & honor sendiri | Pembayaran, bukti, murid, guru, pengeluaran |
+| Guru | Kelas saya (murid yang ia ajar) dan Honor saya beserta buktinya (server hanya mengirim data itu) | Profil & password sendiri |
+
+### Memperbarui tampilan dari mockup Claude
+
+`web/index.html` dirakit dari mockup artifact Claude: `python3 tools/build-web.py mockup-index.html`. Skrip ini mengganti logo, memasang `store.js` (penyimpanan lokal + sinkron) dan menyisipkan `web/js/server.js` (masuk/akun/profil lewat Apps Script).
 
 ---
 
@@ -88,7 +91,7 @@ Penyimpanan lokal (IndexedDB)
 2. **Id unik per catatan.** Setiap catatan punya id, waktu edit (`updatedAt`), tanda hapus, dan isi.
 3. **Edit terakhir menang.** Dua perangkat mengubah catatan yang sama → yang waktu editnya paling baru dipakai. (Pastikan jam HP/laptop benar.)
 4. **Hapus = beri tanda.** Baris di Sheet tidak dibuang, hanya `deleted = TRUE`, supaya perangkat lain ikut menghapus.
-5. **Token sebagai kunci.** Disimpan di Script Properties (server) dan di perangkat pengguna. Tidak ada di kode atau repositori.
+5. **Username + password, sesi 30 hari.** Password hanya disimpan sebagai hash bergaram di tab `akun`. Token sesi acak, disimpan di perangkat; di server hanya hash-nya. Tidak ada rahasia di kode atau repositori.
 
 ## Status bar sinkron
 
@@ -107,7 +110,7 @@ Sinkron berjalan **otomatis** saat web/aplikasi dibuka, saat aplikasi dibuka lag
 
 ## Struktur Google Sheet
 
-Setiap tab (`murid`, `guru`, `bayar`, `keluar`, `config`) memiliki kolom teknis di kiri dan kolom mudah dibaca di kanan:
+Setiap tab (`murid`, `guru`, `bayar`, `keluar`, `config`, `log`) memiliki kolom teknis di kiri dan kolom mudah dibaca di kanan:
 
 `key | updatedAt | deleted | updatedBy | syncedAt | json | …kolom yang mudah dibaca`
 
