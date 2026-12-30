@@ -42,15 +42,16 @@ jobs:
         with:
           name: les-hijau-apk
           path: les-hijau.apk
-      # Setiap perubahan di main menjadi rilis baru, jadi APK terbaru selalu ada di
+      # Setiap perubahan di main memperbarui rilis v1.0.0 (rilis pertama). APK selalu ada di
       # https://github.com/<akun>/<repo>/releases/latest/download/les-hijau.apk
       - name: Publish release
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
-          name: Les Hijau ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: Les Hijau ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
           target_commitish: ${{ github.sha }}
           make_latest: true
+          overwrite_files: true
           body: APK Android Les Hijau. Unduh les-hijau.apk di bawah lalu pasang di HP (izinkan "Install unknown apps").
           files: les-hijau.apk
