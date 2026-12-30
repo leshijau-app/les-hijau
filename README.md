@@ -58,7 +58,7 @@ Penyimpanan lokal (IndexedDB)
 - **Laptop / HP lewat browser:** buka alamat GitHub Pages. Di Chrome pilih menu ⋮ → *Install app / Tambahkan ke layar utama*.
 - **HP Android (APK):** unduh `les-hijau.apk`, buka, izinkan *Install unknown apps* bila diminta.
 
-## Langkah 4 — Masuk dan mulai (versi 2)
+## Langkah 4 — Masuk dan mulai
 
 1. Buka aplikasi. Pertama kali, aplikasi menampilkan **Buat akun Owner**: isi nama, username, password, dan **kode setup** (= nilai `OWNER_TOKEN` di Script Properties). Kode ini hanya dipakai sekali.
 2. Berikutnya cukup **masuk dengan username + password**. Alamat server sudah tertanam di `web/js/config.js`.
