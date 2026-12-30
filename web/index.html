@@ -1871,10 +1871,10 @@ function exBlocks(D){const c=cfg(),lg=exLogo(),now=new Date(),dc=now.getDate()+'
 if(SC.ring) B.push(sec('01','Ringkasan','Angka utama')+`<div class="xbox">${D.boxes.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`);
  if(SC.graf){const t=sec('02','Grafik','Gambaran visual');D.charts.forEach((row,i)=>B.push((i?'':t)+`<div class="xcrow${row.length>1?' two':''}">${row.join('')}</div>`));
  if(D.extra)B.push(`<div class="xsub">Rekap per bulan</div>${D.extra}`)}
- if(SC.rinc) B.push({title:sec('04','Rincian','Rincian data'),head,rows:D.rows.map(tr),foot:D.total?`<tfoot>${tr(D.total)}</tfoot>`:'',empty:'<p class="xnote">Tidak ada data pada periode ini.</p>'});
  const C=D.cols.map((c,j)=>({...c,j})).filter(c=>!c.x),sw=C.reduce((a,c)=>a+(c.pw||10),0);
  const head=`<colgroup>${C.map(c=>`<col style="width:${((c.pw||10)/sw*100).toFixed(2)}%">`).join('')}</colgroup><thead><tr>${C.map(c=>`<th${c.t&&c.t!=='t'?' class="r"':''}>${esc(c.h)}</th>`).join('')}</tr></thead>`;
  const tr=r=>`<tr>${C.map(c=>`<td${c.t&&c.t!=='t'?' class="r"':''}>${xfmt(r[c.j],c.t)}</td>`).join('')}</tr>`;
+ if(SC.rinc) B.push({title:sec('04','Rincian','Rincian data'),head,rows:D.rows.map(tr),foot:D.total?`<tfoot>${tr(D.total)}</tfoot>`:'',empty:'<p class="xnote">Tidak ada data pada periode ini.</p>'});
  if(SC.anal) B.push(sec('03','Analisis','Temuan dan saran')+`<div class="xan"><div><h4>Temuan utama</h4><ul>${D.temuan.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div class="s"><h4>Saran tindak lanjut</h4><ul>${D.saran.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div><p class="xnote">Analisis dibuat otomatis dari data yang tercatat di aplikasi${me?' oleh akun '+esc(me):''}. Periksa kembali sebelum dipakai untuk keputusan penting.</p>`);
  return B}
 function exPages(D){const B=exBlocks(D),c=cfg();const m=document.createElement('div');m.className='xpg xmeas';document.body.append(m);
