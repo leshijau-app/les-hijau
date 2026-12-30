@@ -7,12 +7,14 @@
  * 4. Hapus = beri tanda (deleted: true), tidak dibuang.
  * 5. Token sebagai kunci: disimpan di perangkat ini saja, tidak di kode.
  *
- * File ini juga menyediakan window.claude.use('db'|'user'|'downloads')
- * agar kode aplikasi tetap sama seperti versi sebelumnya.
+ * File ini juga menyediakan window.claude.use('db'|'user'|'downloads'|'mcp')
+ * agar kode aplikasi sama dengan versi mockup di Claude.
+ * Versi 2: masuk dengan username + password (sesi dari server).
  */
 (function () {
   'use strict';
-  var K_CONN = 'lh.conn', K_ME = 'lh.me', K_META = 'lh.meta';
+  var K_CONN = 'lh.conn2', K_ME = 'lh.me2', K_META = 'lh.meta2', K_ACC = 'lh.acc2';
+  var CFG = window.LH_CONFIG || {};
   var ls = {
     get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -59,7 +61,8 @@
   var syncing = false, again = false, timer = null, ready = null;
   var memOnly = false;
 
-  function conn() { return ls.get(K_CONN); }
+  function serverUrl() { var c = ls.get(K_CONN); return (c && c.url) || CFG.SERVER_URL || ''; }
+  function conn() { var c = ls.get(K_CONN); return c && c.token ? c : null; }
   function me() { return ls.get(K_ME); }
   function meta() { return ls.get(K_META) || { since: 0, fullAt: 0 }; }
   function setMeta(m) { ls.set(K_META, m); }
@@ -122,15 +125,16 @@
   }
 
   /* ---------- server ---------- */
-  function call(action, payload) {
-    var c = conn();
-    if (!c || !c.url || !c.token) return Promise.reject(new Error('Belum masuk.'));
-    var body = Object.assign({ token: c.token, action: action }, payload || {});
-    return fetch(c.url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+  function call(action, payload, noAuth) {
+    var c = conn(), url = (c && c.url) || serverUrl();
+    if (!url) return Promise.reject(new Error('Alamat server belum diatur.'));
+    if (!noAuth && !c) return Promise.reject(new Error('Belum masuk.'));
+    var body = Object.assign(noAuth ? {} : { token: c.token }, { action: action }, payload || {});
+    return fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error('Server menjawab ' + r.status); return r.text(); })
       .then(function (t) {
         var j; try { j = JSON.parse(t); } catch (e) { throw new Error('Jawaban server tidak dikenali. Periksa alamat Apps Script.'); }
-        if (!j.ok && j.error === 'token') { var e2 = new Error(j.message || 'Token ditolak.'); e2.code = 'token'; throw e2; }
+        if (!j.ok && j.error === 'token') { var e2 = new Error(j.message || 'Sesi berakhir.'); e2.code = 'token'; sessionLost(); throw e2; }
         return j;
       });
   }
@@ -230,7 +234,7 @@
         if ((res.rejected || []).length) changedCols.add('murid');
         if (res.user) {
           var old = me();
-          ls.set(K_ME, res.user);
+          ls.set(K_ME, res.user); upsertAcc(res.user);
           if (!old || old.role !== res.user.role || old.admin !== res.user.admin || old.guruId !== res.user.guruId) window.dispatchEvent(new Event('lh:user'));
         }
         setMeta({ since: res.now, fullAt: full ? Date.now() : m.fullAt || 0 });
@@ -243,7 +247,7 @@
         });
       });
     }).catch(function (e) {
-      if (e && e.code === 'token') setStatus({ state: 'error', step: '', message: 'Token ditolak. Masuk ulang di menu Akun saya.' });
+      if (e && e.code === 'token') setStatus({ state: 'login', step: '', message: 'Sesi berakhir. Silakan masuk lagi.' });
       else setStatus({ state: navigator.onLine ? 'error' : 'offline', step: '', message: String(e && e.message || e) });
     }).then(function () {
       syncing = false;
@@ -286,34 +290,75 @@
   }
   function localFile(id) { return files.get(id) || null; }
 
-  /* ---------- login ---------- */
-  function login(url, token) {
-    url = String(url || '').trim(); token = String(token || '').trim();
-    if (!/^https?:\/\//.test(url)) return Promise.reject(new Error('Alamat server harus diawali https://'));
-    var prev = conn();
-    ls.set(K_CONN, { url: url, token: token });
-    return call('whoami').then(function (res) {
-      var old = me();
-      var switching = !prev || prev.url !== url || !old || old.id !== res.user.id;
-      ls.set(K_ME, res.user);
-      var p = Promise.resolve();
-      if (switching) {
-        recs.clear(); files.clear(); setMeta({ since: 0, fullAt: 0 });
-        p = memOnly ? p : Promise.all([clearStore('recs'), clearStore('files')]);
-        emit(['murid', 'guru', 'bayar', 'keluar', 'config']);
-      }
-      return p.then(function () { window.dispatchEvent(new Event('lh:user')); return sync({ full: true }); }).then(function () { return res.user; });
-    }).catch(function (e) {
-      if (prev) ls.set(K_CONN, prev); else ls.del(K_CONN);
-      throw e;
+  /* ---------- akun (dari server, bukan dari Sheet lokal) ---------- */
+  var akunL = new Set();
+  function accList() { return ls.get(K_ACC) || []; }
+  function snapAkun() {
+    var docs = accList().map(function (a) { return { id: a.id, exists: true, data: function () { return a; }, metadata: { fromCache: false } }; });
+    return { docs: docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: false }, docChanges: function () { return []; } };
+  }
+  function setAccounts(list) { ls.set(K_ACC, list || []); akunL.forEach(function (cb) { try { cb(snapAkun()); } catch (e) { console.error(e); } }); }
+  function upsertAcc(a) { if (!a || !a.id) return; var L = accList().filter(function (x) { return x.id !== a.id; }); L.push(a); setAccounts(L); }
+  function refreshAccounts() { return call('accounts', { op: 'list' }).then(function (r) { if (r.ok) setAccounts(r.accounts); return r; }).catch(function () {}); }
+  function accounts(op, payload) {
+    return call('accounts', Object.assign({ op: op }, payload || {})).then(function (r) {
+      if (!r.ok) throw new Error(r.message || 'Gagal menyimpan akun.');
+      return refreshAccounts().then(function () { return r; });
     });
+  }
+  function profile(o) {
+    return call('profile', o).then(function (r) {
+      if (!r.ok) throw new Error(r.message || 'Gagal menyimpan profil.');
+      ls.set(K_ME, r.account); upsertAcc(r.account); schedule(800, 'auto'); return r.account;
+    });
+  }
+  function password(pw) {
+    return call('password', { password: pw }).then(function (r) {
+      if (!r.ok) throw new Error(r.message || 'Gagal mengganti password.');
+      ls.set(K_ME, r.account); upsertAcc(r.account); return r.account;
+    });
+  }
+  function serverStatus() { return call('status', {}, true); }
+
+  /* ---------- masuk / keluar ---------- */
+  function startSession(res) {
+    var old = me(), u = res.user;
+    var switching = !old || old.id !== u.id;
+    ls.set(K_CONN, { url: serverUrl(), token: res.token });
+    ls.set(K_ME, u);
+    var p = Promise.resolve();
+    if (switching) {
+      recs.clear(); files.clear(); setMeta({ since: 0, fullAt: 0 }); setAccounts([u]);
+      p = memOnly ? p : Promise.all([clearStore('recs'), clearStore('files')]);
+      emit(['murid', 'guru', 'bayar', 'keluar', 'config', 'log']);
+    } else upsertAcc(u);
+    return p.then(function () { window.dispatchEvent(new Event('lh:user')); return Promise.all([sync({ full: true }), refreshAccounts()]); }).then(function () { return u; });
+  }
+  function login(username, pw) {
+    return call('login', { username: username, password: pw }, true).then(function (res) {
+      if (!res.ok) throw new Error(res.message || 'Gagal masuk.');
+      return startSession(res);
+    });
+  }
+  function setup(o) {
+    return call('setup', o, true).then(function (res) {
+      if (!res.ok) throw new Error(res.message || 'Gagal membuat akun Owner.');
+      return startSession(res);
+    });
+  }
+  function sessionLost() {
+    var c = ls.get(K_CONN); if (c) ls.set(K_CONN, { url: c.url });
+    window.dispatchEvent(new Event('lh:user'));
   }
 
   function logout() {
-    ls.del(K_CONN); ls.del(K_ME); ls.del(K_META);
+    var c = conn();
+    if (c) call('logout').catch(function () {});
+    var c0 = ls.get(K_CONN); if (c0 && c0.url) ls.set(K_CONN, { url: c0.url }); else ls.del(K_CONN);
+    ls.del(K_ME); ls.del(K_META); setAccounts([]);
     recs.clear(); files.clear();
     var p = memOnly ? Promise.resolve() : Promise.all([clearStore('recs'), clearStore('files')]);
-    return p.then(function () { emit(['murid', 'guru', 'bayar', 'keluar', 'config']); setStatus({ state: 'login', last: 0 }); window.dispatchEvent(new Event('lh:user')); });
+    return p.then(function () { emit(['murid', 'guru', 'bayar', 'keluar', 'config', 'log']); setStatus({ state: 'login', last: 0 }); window.dispatchEvent(new Event('lh:user')); });
   }
 
   function exportAll() {
@@ -350,7 +395,7 @@
         setInterval(function () { var p = pendingCount(); if (p && p !== lastPend && !syncing) schedule(1500, 'auto'); lastPend = p; }, 2000);
         setInterval(function () { if (document.visibilityState === 'visible' && (pendingCount() || Date.now() - status.last > 55000)) sync({ reason: 'auto' }); }, 60000);
         // sinkron otomatis setiap kali web/aplikasi dibuka
-        if (conn()) schedule(200, 'open');
+        if (conn()) { schedule(200, 'open'); setTimeout(refreshAccounts, 400); }
       });
     return ready;
   }
@@ -369,6 +414,7 @@
   }
   var DB = {
     collection: function (col) {
+      if (col === 'akun') return { path: col, doc: function (id) { return docRef('akun_local', id); }, get: function () { return Promise.resolve(snapAkun()); }, onSnapshot: function (cb) { akunL.add(cb); setTimeout(function () { cb(snapAkun()); }, 0); return function () { akunL.delete(cb); }; } };
       return {
         path: col,
         doc: function (id) { return docRef(col, id || ('x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))); },
@@ -379,7 +425,7 @@
     doc: function (path) { var p = String(path).split('/'); return docRef(p[0], p[1]); }
   };
   var USER = {
-    me: function () { var u = me() || {}; return Promise.resolve({ id: u.id || null, name: u.nama || '', avatarUrl: '', color: '#0e5b43', email: null, isOwner: u.role === 'owner', canEdit: u.role === 'owner' }); },
+    me: function () { var u = me() || {}; return Promise.resolve({ id: u.id || null, name: u.nama || '', avatarUrl: '', color: '#0e5b43', email: null, isOwner: !conn() || u.role === 'owner', canEdit: u.role === 'owner' }); },
     isOwner: function () { return Promise.resolve((me() || {}).role === 'owner'); },
     canEdit: function () { return Promise.resolve((me() || {}).role === 'owner'); },
     can: function () { return Promise.resolve(null); },
@@ -397,8 +443,19 @@
     }
   };
 
+  var MCP = {
+    callTool: function (server, tool, input) {
+      if (tool !== 'create_file') return Promise.reject(Object.assign(new Error('Alat tidak tersedia.'), { code: 'tool_error' }));
+      return call('drive', input || {}).then(function (r) {
+        if (!r.ok) throw Object.assign(new Error(r.message || 'Gagal menyimpan ke Google Drive.'), { code: 'tool_error' });
+        return { payload: { id: r.id, title: r.name, url: r.url } };
+      });
+    }
+  };
+
   window.LH = {
-    init: init, sync: sync, login: login, logout: logout, call: call,
+    init: init, sync: sync, login: login, setup: setup, logout: logout, call: call, serverStatus: serverStatus,
+    accounts: accounts, refreshAccounts: refreshAccounts, profile: profile, password: password, serverUrl: serverUrl,
     conn: conn, me: me, status: function () { return status; },
     onStatus: function (cb) { statusL.add(cb); cb(status); return function () { statusL.delete(cb); }; },
     putFile: putFile, openFile: openFile, localFile: localFile,
@@ -406,7 +463,7 @@
   };
   window.claude = window.claude || {
     use: function (name) {
-      return init().then(function () { return name === 'db' ? DB : name === 'user' ? USER : name === 'downloads' ? DL : null; });
+      return init().then(function () { return name === 'db' ? DB : name === 'user' ? USER : name === 'downloads' ? DL : name === 'mcp' ? MCP : null; });
     }
   };
 })();
