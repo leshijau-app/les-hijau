@@ -20,7 +20,6 @@ Penyimpanan lokal (IndexedDB)
 | `web/js/store.js` | Penyimpanan lokal + antrean sinkronisasi. |
 | `apps-script/Code.gs` | Back end yang ditempel ke Google Apps Script. |
 | `.github/workflows/` | Merakit APK otomatis dan menayangkan web ke GitHub Pages. |
-| `data-awal.json` | Data contoh dari versi sebelumnya (boleh diimpor, boleh tidak). |
 | `test/` | Server tiruan untuk mencoba di komputer sendiri. |
 
 ---
