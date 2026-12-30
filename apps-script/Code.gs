@@ -1,33 +1,39 @@
 /**
- * Les Hijau — back end (Google Apps Script)
+ * Les Hijau — back end (Google Apps Script) · versi 2
  * ------------------------------------------------------------
- * Satpam dan kurir di antara aplikasi (HP/web) dan Google Sheet.
- *  - Cek token: setiap permintaan wajib membawa token yang benar.
- *  - Kunci antrean: hanya satu penulis pada satu waktu (LockService).
+ * Penjaga antara aplikasi (HP/web) dan Google Sheet + Google Drive.
+ *  - Masuk dengan username + password. Password disimpan sebagai hash bergaram.
+ *  - Setiap permintaan membawa token sesi (dibuat saat masuk, berlaku 30 hari).
+ *  - Kunci antrean: satu penulis pada satu waktu (LockService).
  *  - Gabung data: edit paling baru (updatedAt) yang menang.
  *  - Hapus = beri tanda (kolom deleted), baris tidak dibuang.
- *  - Bukti pembayaran disimpan di Google Drive.
+ *  - Bukti pembayaran dan foto profil disimpan di Google Drive.
  *
- * Token TIDAK disimpan di Sheet atau di kode, tetapi di
- * Project Settings > Script Properties:
- *   OWNER_TOKEN  : token rahasia Owner (wajib, isi sendiri)
- *   FOLDER_ID    : (opsional) id folder Drive untuk bukti bayar
- * Token guru dibuat dari aplikasi (menu Akun) dan disimpan di sini
- * dalam bentuk hash.
+ * Script Properties (Project Settings > Script Properties):
+ *   OWNER_TOKEN  : kode setup. Dipakai SEKALI untuk membuat akun Owner pertama.
+ *   FOLDER_ID    : folder Drive bukti pembayaran (dibuat otomatis).
+ *   FOTO_ID      : folder Drive foto profil (dibuat otomatis).
+ *   SES_<hash>   : sesi masuk (dibuat otomatis, kedaluwarsa 30 hari).
+ * Akun disimpan di tab "akun" pada Sheet (hanya hash password, bukan password).
  */
 
-var VERSION = 1;
+var VERSION = 2;
+var DEFAULT_PW = 'krakatau123';
+var SESSION_DAYS = 30;
+var PW_ROUNDS = 1000;
 
 // Kolom yang mudah dibaca untuk setiap tab. Kolom teknis selalu di depan:
 // key | updatedAt | deleted | updatedBy | syncedAt | json
 var TABS = {
-  murid:  ['induk', 'nama', 'kat', 'lokasi', 'sekolah', 'kelas', 'ortu', 'hp', 'tarif', 'guru_nama', 'status', 'masuk'],
-  guru:   ['nama', 'hp', 'kat', 'lokasi', 'mapel', 'honor', 'status'],
+  murid:  ['induk', 'nama', 'kat', 'lokasi', 'sekolah', 'kelas', 'ortu', 'hp', 'alamat', 'tarif', 'guru_nama', 'status', 'masuk'],
+  guru:   ['nama', 'hp', 'alamat', 'kat', 'lokasi', 'mapel', 'honor', 'status'],
   bayar:  ['per', 'tgl', 'murid_nama', 'tipe', 'spp', 'daftar', 'buku', 'lain', 'total', 'metode', 'petugas', 'ket', 'bukti'],
-  keluar: ['per', 'tgl', 'kat', 'jml', 'ket', 'guru_nama', 'lokasi'],
-  config: []
+  keluar: ['per', 'tgl', 'kat', 'jml', 'ket', 'guru_nama', 'lokasi', 'bukti'],
+  config: [],
+  log:    ['at', 'nama', 'peran', 'aksi', 'col', 'ket']
 };
 var TECH = ['key', 'updatedAt', 'deleted', 'updatedBy', 'syncedAt', 'json'];
+var ACC_HEAD = ['username', 'json', 'nama', 'peran', 'admin', 'status', 'diubah'];
 
 /* ---------------- entry points ---------------- */
 
@@ -51,94 +57,222 @@ function out_(obj) {
 }
 
 function handle_(req) {
-  var user = auth_(req.token);
-  if (!user) return { ok: false, error: 'token', message: 'Token salah atau akun dinonaktifkan.' };
   switch (req.action) {
-    case 'whoami': return { ok: true, user: publicUser_(user), now: Date.now() };
-    case 'sync':   return sync_(user, req);
-    case 'upload': return upload_(user, req);
-    case 'getfile':return getFile_(user, req);
-    case 'users':  return users_(user, req);
-    default:       return { ok: false, error: 'action', message: 'Aksi tidak dikenal.' };
+    case 'status': return { ok: true, version: VERSION, needSetup: needSetup_() };
+    case 'setup':  return setupOwner_(req);
+    case 'login':  return login_(req);
+  }
+  var ses = session_(req.token);
+  if (!ses) return { ok: false, error: 'token', message: 'Sesi berakhir. Silakan masuk lagi.' };
+  var user = ses.user;
+  switch (req.action) {
+    case 'logout':   props_().deleteProperty('SES_' + hash_(req.token)); return { ok: true };
+    case 'whoami':   return { ok: true, user: pub_(user), now: Date.now() };
+    case 'accounts': return accounts_(user, req);
+    case 'profile':  return profile_(user, req);
+    case 'password': return password_(user, req);
+    case 'sync':     return sync_(user, req);
+    case 'drive':    return drive_(user, req);
+    case 'getfile':  return getFile_(user, req);
+    default:         return { ok: false, error: 'action', message: 'Aksi tidak dikenal.' };
   }
 }
 
-/* ---------------- auth & users ---------------- */
+/* ---------------- helpers ---------------- */
 
 function props_() { return PropertiesService.getScriptProperties(); }
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 
-function hash_(s) {
-  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8);
-  return raw.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+function hex_(raw) { return raw.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join(''); }
+function hash_(s) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8)); }
+function pwHash_(pw, salt) {
+  var h = salt + '|' + pw;
+  for (var i = 0; i < PW_ROUNDS; i++) h = hash_(h + '|' + salt);
+  return 'g1$' + h;
+}
+function rand_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
+var UNAME = /^[a-z0-9._]{3,24}$/;
+
+/* ---------------- akun (tab "akun") ---------------- */
+
+function accTab_() {
+  var sh = ss_().getSheetByName('akun');
+  if (!sh) {
+    sh = ss_().insertSheet('akun');
+    sh.getRange(1, 1, 1, ACC_HEAD.length).setValues([ACC_HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function accAll_() {
+  var sh = accTab_(), last = sh.getLastRow(), out = {};
+  if (last < 2) return { sh: sh, map: out };
+  var v = sh.getRange(2, 1, last - 1, 2).getValues();
+  for (var i = 0; i < v.length; i++) {
+    if (!v[i][0]) continue;
+    try { var a = JSON.parse(v[i][1]); a._row = i + 2; out[v[i][0]] = a; } catch (e) {}
+  }
+  return { sh: sh, map: out };
+}
+function accSave_(t, a) {
+  var row = [a.username, JSON.stringify(strip_(a, true)), a.nama || '', a.role === 'owner' ? 'Owner' : (a.admin ? 'Guru · Admin' : 'Guru'), !!a.admin, a.status || 'aktif', new Date()];
+  if (a._row) t.sh.getRange(a._row, 1, 1, row.length).setValues([row]);
+  else { t.sh.appendRow(row); a._row = t.sh.getLastRow(); }
+  t.map[a.username] = a;
+}
+function strip_(a, keepSecret) {
+  var o = {};
+  Object.keys(a).forEach(function (k) { if (k !== '_row' && (keepSecret || (k !== 'hash' && k !== 'salt'))) o[k] = a[k]; });
+  return o;
+}
+function pub_(a) {
+  var o = strip_(a, false);
+  o.id = 'u_' + a.username;
+  o.kind = 'login';
+  return o;
+}
+function needSetup_() {
+  var m = accAll_().map;
+  return !Object.keys(m).some(function (k) { return m[k].role === 'owner'; });
 }
 
-function auth_(token) {
-  if (!token || String(token).length < 8) return null;
-  var p = props_();
-  var owner = p.getProperty('OWNER_TOKEN');
-  if (owner && token === owner) return { id: 'owner', role: 'owner', nama: 'Owner', admin: true, guruId: '' };
-  var id = p.getProperty('H_' + hash_(token));
-  if (!id) return null;
-  var u = JSON.parse(p.getProperty('USER_' + id) || 'null');
-  if (!u || u.status === 'nonaktif') return null;
-  u.role = 'guru';
-  return u;
+function newSession_(a) {
+  var p = props_(), now = Date.now(), all = p.getProperties();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('SES_') !== 0) return;
+    try { if (JSON.parse(all[k]).exp < now) p.deleteProperty(k); } catch (e) { p.deleteProperty(k); }
+  });
+  var token = rand_();
+  p.setProperty('SES_' + hash_(token), JSON.stringify({ u: a.username, exp: now + SESSION_DAYS * 864e5 }));
+  return token;
+}
+function session_(token) {
+  if (!token || String(token).length < 20) return null;
+  var raw = props_().getProperty('SES_' + hash_(token));
+  if (!raw) return null;
+  var s = JSON.parse(raw);
+  if (!s || s.exp < Date.now()) return null;
+  var a = accAll_().map[s.u];
+  if (!a || a.status === 'nonaktif') return null;
+  return { user: a };
 }
 
-function publicUser_(u) {
-  return { id: u.id, role: u.role, nama: u.nama, admin: !!u.admin, guruId: u.guruId || '' };
-}
-
-function newToken_() {
-  return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 24);
-}
-
-function users_(user, req) {
-  if (user.role !== 'owner') return { ok: false, error: 'forbidden', message: 'Hanya Owner.' };
-  var p = props_();
-  var op = req.op || 'list';
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+function setupOwner_(req) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    if (op === 'create' || op === 'reset') {
-      var id = op === 'create' ? 'u' + Date.now().toString(36) : req.id;
-      var u = op === 'create'
-        ? { id: id, nama: String(req.nama || '').slice(0, 80), guruId: req.guruId || '', admin: !!req.admin, status: 'aktif' }
-        : JSON.parse(p.getProperty('USER_' + id) || 'null');
-      if (!u) return { ok: false, error: 'notfound' };
-      if (u.hash) p.deleteProperty('H_' + u.hash);
-      var token = newToken_();
-      u.hash = hash_(token);
-      p.setProperty('USER_' + id, JSON.stringify(u));
-      p.setProperty('H_' + u.hash, id);
-      return { ok: true, user: strip_(u), token: token };
+    if (!needSetup_()) return { ok: false, error: 'exists', message: 'Akun Owner sudah ada. Silakan masuk.' };
+    var code = props_().getProperty('OWNER_TOKEN');
+    if (!code || String(req.code || '').trim() !== code) return { ok: false, error: 'code', message: 'Kode setup salah. Lihat OWNER_TOKEN di Script Properties.' };
+    var u = String(req.username || '').trim().toLowerCase(), pw = String(req.password || '');
+    if (!UNAME.test(u)) return { ok: false, error: 'input', message: 'Username 3–24 karakter: huruf kecil, angka, titik, atau garis bawah.' };
+    if (pw.length < 6) return { ok: false, error: 'input', message: 'Password minimal 6 karakter.' };
+    var t = accAll_(), salt = rand_().slice(0, 32);
+    var a = { username: u, nama: String(req.nama || u).slice(0, 80), role: 'owner', admin: true, guruId: '', status: 'aktif', mustReset: false, salt: salt, hash: pwHash_(pw, salt), at: Date.now() };
+    accSave_(t, a);
+    return { ok: true, token: newSession_(a), user: pub_(a) };
+  } finally { lock.releaseLock(); }
+}
+
+function login_(req) {
+  var u = String(req.username || '').trim().toLowerCase(), pw = String(req.password || '');
+  var a = accAll_().map[u];
+  if (!a || !a.salt || pwHash_(pw, a.salt) !== a.hash) { Utilities.sleep(600); return { ok: false, error: 'login', message: 'Username atau password salah.' }; }
+  if (a.status === 'nonaktif') return { ok: false, error: 'login', message: 'Akun ini sedang dinonaktifkan.' };
+  return { ok: true, token: newSession_(a), user: pub_(a) };
+}
+
+function accounts_(user, req) {
+  var op = req.op || 'list';
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var t = accAll_();
+    if (op === 'list') {
+      if (user.role !== 'owner') return { ok: true, accounts: [pub_(t.map[user.username] || user)] };
+      return { ok: true, accounts: Object.keys(t.map).map(function (k) { return pub_(t.map[k]); }) };
     }
+    if (user.role !== 'owner') return { ok: false, error: 'forbidden', message: 'Hanya Owner yang bisa mengatur akun.' };
+    var u = String(req.username || '').trim().toLowerCase(), a = t.map[u];
+    if (op === 'create') {
+      if (!UNAME.test(u)) return { ok: false, error: 'input', message: 'Username 3–24 karakter: huruf kecil, angka, titik, atau garis bawah.' };
+      if (a) return { ok: false, error: 'input', message: 'Username sudah dipakai.' };
+      var salt = rand_().slice(0, 32);
+      a = { username: u, nama: String(req.nama || u).slice(0, 80), role: 'guru', admin: !!req.admin, guruId: String(req.guruId || ''), status: 'aktif', mustReset: true, salt: salt, hash: pwHash_(DEFAULT_PW, salt), at: Date.now() };
+      accSave_(t, a);
+      return { ok: true, account: pub_(a), password: DEFAULT_PW };
+    }
+    if (!a) return { ok: false, error: 'notfound', message: 'Akun tidak ditemukan.' };
     if (op === 'update') {
-      var cur = JSON.parse(p.getProperty('USER_' + req.id) || 'null');
-      if (!cur) return { ok: false, error: 'notfound' };
-      ['nama', 'guruId', 'admin', 'status'].forEach(function (k) { if (k in req) cur[k] = req[k]; });
-      p.setProperty('USER_' + req.id, JSON.stringify(cur));
-      return { ok: true, user: strip_(cur) };
+      if (a.role !== 'owner') {
+        if ('admin' in req) a.admin = !!req.admin;
+        if ('guruId' in req) a.guruId = String(req.guruId || '');
+        if ('status' in req) a.status = req.status === 'nonaktif' ? 'nonaktif' : 'aktif';
+      }
+      if (req.nama) a.nama = String(req.nama).slice(0, 80);
+      a.at = Date.now(); accSave_(t, a);
+      return { ok: true, account: pub_(a) };
+    }
+    if (op === 'reset') {
+      if (a.username === user.username) return { ok: false, error: 'input', message: 'Ganti password sendiri lewat halaman Profil.' };
+      a.salt = rand_().slice(0, 32); a.hash = pwHash_(DEFAULT_PW, a.salt); a.mustReset = true; a.at = Date.now();
+      accSave_(t, a);
+      dropSessions_(a.username);
+      return { ok: true, account: pub_(a), password: DEFAULT_PW };
     }
     if (op === 'delete') {
-      var d = JSON.parse(p.getProperty('USER_' + req.id) || 'null');
-      if (d && d.hash) p.deleteProperty('H_' + d.hash);
-      p.deleteProperty('USER_' + req.id);
+      if (a.role === 'owner') return { ok: false, error: 'input', message: 'Akun Owner tidak bisa dihapus.' };
+      t.sh.deleteRow(a._row);
+      dropSessions_(a.username);
       return { ok: true };
     }
-    var all = p.getProperties(), list = [];
-    Object.keys(all).forEach(function (k) { if (k.indexOf('USER_') === 0) list.push(strip_(JSON.parse(all[k]))); });
-    return { ok: true, users: list };
-  } finally {
-    lock.releaseLock();
-  }
+    return { ok: false, error: 'action', message: 'Aksi akun tidak dikenal.' };
+  } finally { lock.releaseLock(); }
+}
+function dropSessions_(username) {
+  var p = props_(), all = p.getProperties();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('SES_') !== 0) return;
+    try { if (JSON.parse(all[k]).u === username) p.deleteProperty(k); } catch (e) {}
+  });
 }
 
-function strip_(u) { return { id: u.id, nama: u.nama, guruId: u.guruId || '', admin: !!u.admin, status: u.status || 'aktif' }; }
+function profile_(user, req) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var t = accAll_(), a = t.map[user.username];
+    if (!a) return { ok: false, error: 'notfound' };
+    ['nama', 'hp', 'alamat'].forEach(function (k) { if (k in req) a[k] = String(req[k] || '').slice(0, 200); });
+    if ('foto' in req) a.foto = String(req.foto || '').slice(0, 40000);
+    if ('fotoDrive' in req) a.fotoDrive = req.fotoDrive || null;
+    a.at = Date.now(); accSave_(t, a);
+    // samakan data guru yang tertaut
+    if (a.guruId) {
+      var g = readTab_('guru'), cur = g.map[a.guruId];
+      if (cur && !cur.deleted) {
+        var d = cur.data, now = Date.now();
+        d.nama = a.nama || d.nama; if (a.hp) d.hp = a.hp; if (a.alamat) d.alamat = a.alamat;
+        if ('foto' in req) { d.foto = a.foto; d.fotoDrive = a.fotoDrive || null; }
+        var row = [a.guruId, now, false, user.username, now, JSON.stringify(d)].concat(readable_('guru', d, null));
+        g.sh.getRange(cur.row, 1, 1, row.length).setValues([row]);
+      }
+    }
+    return { ok: true, account: pub_(a) };
+  } finally { lock.releaseLock(); }
+}
+
+function password_(user, req) {
+  var pw = String(req.password || '');
+  if (pw.length < 6) return { ok: false, error: 'input', message: 'Password minimal 6 karakter.' };
+  if (pw === DEFAULT_PW) return { ok: false, error: 'input', message: 'Gunakan password selain password default.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var t = accAll_(), a = t.map[user.username];
+    a.salt = rand_().slice(0, 32); a.hash = pwHash_(pw, a.salt); a.mustReset = false; a.at = Date.now();
+    accSave_(t, a);
+    return { ok: true, account: pub_(a) };
+  } finally { lock.releaseLock(); }
+}
 
 /* ---------------- sheet helpers ---------------- */
-
-function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 
 function tab_(col) {
   var ss = ss_();
@@ -148,11 +282,12 @@ function tab_(col) {
     sh = ss.insertSheet(col);
     sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < header.length) {
+    sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
   }
   return sh;
 }
 
-// Membaca seluruh tab menjadi peta key -> {row, updatedAt, deleted, syncedAt, data}
 function readTab_(col) {
   var sh = tab_(col);
   var last = sh.getLastRow();
@@ -172,31 +307,34 @@ function readTab_(col) {
 function readable_(col, data, view) {
   return (TABS[col] || []).map(function (f) {
     var v = (view && f in view) ? view[f] : data[f];
+    if (f === 'at' && v) v = new Date(Number(v));
     if (Array.isArray(v)) v = v.map(function (x) { return typeof x === 'object' ? (x.n || '') : x; }).join(', ');
-    if (v && typeof v === 'object') v = v.url || v.name || JSON.stringify(v);
+    if (v && typeof v === 'object' && !(v instanceof Date)) v = v.url || v.name || JSON.stringify(v);
     return v === undefined || v === null ? '' : v;
   });
 }
 
-/* ---------------- permissions ---------------- */
+/* ---------------- hak akses ---------------- */
 
 function canWrite_(user, col) {
+  if (col === 'log') return true;
   if (user.role === 'owner') return true;
   if (user.admin) return col !== 'config';
   return false; // guru biasa hanya membaca
 }
 
-// Untuk guru biasa: hanya murid yang ia ajar, pembayaran murid itu, dan honornya sendiri.
 function visibleFilter_(user, tabs) {
-  if (user.role === 'owner' || user.admin) return null;
+  if (user.role === 'owner') return null;
+  if (user.admin) return { log: function () { return false; } };
   var mine = {};
   Object.keys(tabs.murid.map).forEach(function (k) { if (tabs.murid.map[k].data.guru === user.guruId) mine[k] = true; });
   return {
-    murid: function (k, r) { return mine[k]; },
-    guru: function (k, r) { return k === user.guruId; },
+    murid: function (k) { return mine[k]; },
+    guru: function (k) { return k === user.guruId; },
     bayar: function (k, r) { return mine[r.data.sid]; },
     keluar: function (k, r) { return r.data.guru === user.guruId; },
-    config: function () { return true; }
+    config: function () { return true; },
+    log: function () { return false; }
   };
 }
 
@@ -219,10 +357,11 @@ function sync_(user, req) {
       if (!TABS.hasOwnProperty(col) || !ch.id) { rejected.push(col + '/' + ch.id); return; }
       if (!canWrite_(user, col)) { rejected.push(col + '/' + ch.id); return; }
       var t = tabs[col], cur = t.map[ch.id];
+      if (col === 'log' && cur) { accepted.push(col + '/' + ch.id); return; } // log hanya ditambah
       var upd = Number(ch.updatedAt) || now;
-      if (cur && cur.updatedAt >= upd) { conflicts.push(col + '/' + ch.id); return; } // versi server lebih baru: menang
+      if (cur && cur.updatedAt >= upd) { conflicts.push(col + '/' + ch.id); return; }
       var data = ch.data || {};
-      var rowVals = [ch.id, upd, !!ch.deleted, user.id, now, JSON.stringify(data)].concat(readable_(col, data, ch.view));
+      var rowVals = [ch.id, upd, !!ch.deleted, user.username, now, JSON.stringify(data)].concat(readable_(col, data, ch.view));
       if (cur && cur.pending) {
         cur.pending.splice.apply(cur.pending, [0, cur.pending.length].concat(rowVals));
       } else if (cur) {
@@ -243,7 +382,6 @@ function sync_(user, req) {
       sh.getRange(sh.getLastRow() + 1, 1, rows.length, width).setValues(rows);
     });
 
-    // Tarik perubahan sejak "since" (memakai jam server, bukan jam HP)
     var filt = visibleFilter_(user, tabs);
     var conflictSet = {};
     conflicts.forEach(function (k) { conflictSet[k] = true; });
@@ -258,72 +396,99 @@ function sync_(user, req) {
       });
     });
 
-    return { ok: true, now: now, accepted: accepted, conflicts: conflicts, rejected: rejected, rows: rowsOut, user: publicUser_(user) };
+    var me = accAll_().map[user.username] || user;
+    return { ok: true, now: now, accepted: accepted, conflicts: conflicts, rejected: rejected, rows: rowsOut, user: pub_(me) };
   } finally {
     lock.releaseLock();
   }
 }
 
-/* ---------------- bukti pembayaran (Google Drive) ---------------- */
+/* ---------------- Google Drive: bukti & foto ---------------- */
 
-function folder_(sub) {
-  var p = props_();
-  var id = p.getProperty('FOLDER_ID');
-  var root = null;
-  if (id) { try { root = DriveApp.getFolderById(id); } catch (e) { root = null; } }
-  if (!root) {
-    root = DriveApp.createFolder('Les Hijau - Bukti Pembayaran');
-    p.setProperty('FOLDER_ID', root.getId());
+var FOLDERS = { 'Les Hijau - Bukti Pembayaran': 'FOLDER_ID', 'Les Hijau - Foto Profil': 'FOTO_ID' };
+
+function folderFor_(key, name) {
+  var p = props_(), id = p.getProperty(key), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); if (f.isTrashed()) f = null; } catch (e) { f = null; } }
+  if (!f) {
+    var it = DriveApp.getFoldersByName(name);
+    f = it.hasNext() ? it.next() : DriveApp.createFolder(name);
+    p.setProperty(key, f.getId());
   }
-  if (!sub) return root;
-  var it = root.getFoldersByName(sub);
-  return it.hasNext() ? it.next() : root.createFolder(sub);
+  return f;
+}
+function appFolders_() {
+  var out = {};
+  Object.keys(FOLDERS).forEach(function (n) { out[folderFor_(FOLDERS[n], n).getId()] = n; });
+  return out;
+}
+function inApp_(file) {
+  var ids = appFolders_(), ps = file.getParents();
+  while (ps.hasNext()) {
+    var f = ps.next();
+    if (ids[f.getId()]) return true;
+    var gp = f.getParents();
+    while (gp.hasNext()) if (ids[gp.next().getId()]) return true;
+  }
+  return false;
 }
 
-var MAX_BYTES = 8 * 1024 * 1024;
+var MAX_BYTES = 10 * 1024 * 1024;
 var ALLOWED = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/;
 
-function upload_(user, req) {
-  if (!(user.role === 'owner' || user.admin)) return { ok: false, error: 'forbidden', message: 'Hanya Owner atau admin.' };
-  var mime = String(req.mime || '');
+// Dipanggil aplikasi dengan bentuk yang sama seperti konektor Google Drive (create_file).
+function drive_(user, req) {
+  var mime = String(req.contentMimeType || '');
+  var staff = user.role === 'owner' || user.admin;
+  if (mime === 'application/vnd.google-apps.folder') {
+    var name = String(req.title || '');
+    if (!FOLDERS[name]) return { ok: false, error: 'forbidden', message: 'Folder tidak dikenal.' };
+    return { ok: true, id: folderFor_(FOLDERS[name], name).getId() };
+  }
   if (!ALLOWED.test(mime)) return { ok: false, error: 'type', message: 'Hanya foto atau PDF.' };
-  var bytes = Utilities.base64Decode(String(req.data || ''));
-  if (!bytes.length || bytes.length > MAX_BYTES) return { ok: false, error: 'size', message: 'File kosong atau lebih dari 8 MB.' };
-  var per = /^\d{4}-\d{2}$/.test(req.per || '') ? req.per : Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM');
-  var safe = String(req.name || 'bukti').replace(/[^\w .()-]+/g, '_').slice(0, 80);
-  var name = per + ' ' + String(req.label || '').replace(/[^\w .()-]+/g, '_').slice(0, 60) + ' - ' + safe;
-  var file = folder_(per).createFile(Utilities.newBlob(bytes, mime, name));
-  return { ok: true, file: { id: file.getId(), name: name, mime: mime, url: file.getUrl(), size: bytes.length } };
+  var bytes = Utilities.base64Decode(String(req.base64Content || ''));
+  if (!bytes.length || bytes.length > MAX_BYTES) return { ok: false, error: 'size', message: 'File kosong atau lebih dari 10 MB.' };
+  var fotoF = folderFor_('FOTO_ID', 'Les Hijau - Foto Profil'), buktiF = folderFor_('FOLDER_ID', 'Les Hijau - Bukti Pembayaran');
+  var target = buktiF;
+  if (req.parentId === fotoF.getId()) target = fotoF;
+  if (!staff && (target !== fotoF || !/^image\//.test(mime) || bytes.length > 2 * 1024 * 1024)) return { ok: false, error: 'forbidden', message: 'Guru hanya bisa mengunggah foto profil.' };
+  if (target === buktiF) {
+    var per = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM');
+    var sub = buktiF.getFoldersByName(per);
+    target = sub.hasNext() ? sub.next() : buktiF.createFolder(per);
+  }
+  var safe = String(req.title || 'file').replace(/[^\w .()+-]+/g, '_').slice(0, 120);
+  var file = target.createFile(Utilities.newBlob(bytes, mime, safe));
+  return { ok: true, id: file.getId(), name: safe, url: file.getUrl() };
 }
 
 function getFile_(user, req) {
-  if (!(user.role === 'owner' || user.admin)) return { ok: false, error: 'forbidden', message: 'Hanya Owner atau admin.' };
-  var file;
-  try { file = DriveApp.getFileById(String(req.id || '')); } catch (e) { return { ok: false, error: 'notfound', message: 'File tidak ditemukan.' }; }
-  // Pastikan file berada di folder bukti
-  var root = folder_(), ok = false, parents = file.getParents();
-  while (parents.hasNext()) {
-    var f = parents.next();
-    if (f.getId() === root.getId()) { ok = true; break; }
-    var gp = f.getParents();
-    while (gp.hasNext()) if (gp.next().getId() === root.getId()) ok = true;
+  var id = String(req.id || ''), file;
+  try { file = DriveApp.getFileById(id); } catch (e) { return { ok: false, error: 'notfound', message: 'File tidak ditemukan.' }; }
+  var staff = user.role === 'owner' || user.admin;
+  if (!staff) {
+    var ok = false, k = readTab_('keluar').map;
+    Object.keys(k).forEach(function (x) { var d = k[x].data; if (!k[x].deleted && d.guru === user.guruId && d.bukti && d.bukti.id === id) ok = true; });
+    if (!ok) return { ok: false, error: 'forbidden', message: 'Anda tidak punya akses ke file ini.' };
   }
-  if (!ok) return { ok: false, error: 'forbidden', message: 'File di luar folder bukti.' };
+  if (!inApp_(file)) return { ok: false, error: 'forbidden', message: 'File di luar folder aplikasi.' };
   var blob = file.getBlob();
   return { ok: true, file: { name: file.getName(), mime: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) } };
 }
 
-/* ---------------- setup helper ---------------- */
+/* ---------------- setup ---------------- */
 
-/** Jalankan sekali dari editor (pilih fungsi setup, klik Run) untuk membuat tab dan folder. */
+/** Jalankan sekali dari editor (pilih fungsi setup, klik Run) untuk membuat tab, folder, dan kode setup. */
 function setup() {
   Object.keys(TABS).forEach(tab_);
-  folder_();
+  accTab_();
+  folderFor_('FOLDER_ID', 'Les Hijau - Bukti Pembayaran');
+  folderFor_('FOTO_ID', 'Les Hijau - Foto Profil');
   if (!props_().getProperty('OWNER_TOKEN')) {
-    var t = newToken_();
+    var t = rand_().slice(0, 24);
     props_().setProperty('OWNER_TOKEN', t);
-    Logger.log('OWNER_TOKEN dibuat: ' + t + '  (simpan baik-baik, ini kunci Owner)');
+    Logger.log('Kode setup (OWNER_TOKEN) dibuat: ' + t + '  — dipakai sekali untuk membuat akun Owner.');
   } else {
-    Logger.log('OWNER_TOKEN sudah ada di Script Properties.');
+    Logger.log('OWNER_TOKEN sudah ada di Script Properties. Pakai sebagai kode setup saat membuat akun Owner.');
   }
 }
