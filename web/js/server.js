@@ -76,7 +76,7 @@
     if (!g) return aerr('Pilih data guru yang ditautkan.', 'nerr');
     btn.disabled = true;
     try {
-      var r = await LH.accounts('create', { username: u, nama: nama, guruId: g, admin: ad });
+      var r = await LH.accounts('create', { username: u, nama: nama, jk: val('n_jk') || ((S.guru.get(g) || {}).jk || ''), guruId: g, admin: ad });
       S.akNew = 0; toolsFor = null; render();
       copyText('Akun ' + (cfg().nama || 'Les Hijau') + '\nAlamat: ' + location.href.split('#')[0] + '\nUsername: ' + u + '\nPassword awal: ' + r.password + '\nMasuk dengan akun ini, lalu buat password baru.');
       toast('Akun dibuat. Pesan berisi username & password disalin.');
@@ -97,7 +97,7 @@
       if (act === 'saveakun') {
         var g = val('ag_' + i);
         if (x.role !== 'owner' && !g) { toast('Pilih data guru yang ditautkan.'); return; }
-        await LH.accounts('update', { username: x.username, admin: chk('ar_' + i), guruId: g, status: val('as_' + i) || 'aktif' });
+        await LH.accounts('update', { username: x.username, jk: val('ajk_' + i), admin: chk('ar_' + i), guruId: g, status: val('as_' + i) || 'aktif' });
         toast('Akun disimpan.');
       }
       if (act === 'rstakun') {
@@ -123,7 +123,7 @@
     var me = myAcc(); if (!me) return;
     var nama = val('p_nama').trim(); if (!nama) { toast('Nama wajib diisi.'); return; }
     var fo = await resolveFoto('p_foto', me, nama);
-    try { await LH.profile(Object.assign({ nama: nama, hp: val('p_hp').trim(), alamat: val('p_alamat').trim() }, fo)); whoSig = null; toast('Profil disimpan.'); if (document.activeElement) document.activeElement.blur(); render(); }
+    try { await LH.profile(Object.assign({ nama: nama, jk: val('p_jk'), hp: val('p_hp').trim(), alamat: val('p_alamat').trim() }, fo)); whoSig = null; toast('Profil disimpan.'); if (document.activeElement) document.activeElement.blur(); render(); }
     catch (e) { toast(e.message); }
   };
 
@@ -158,4 +158,58 @@
   // mode lokal tidak dipakai di versi terpasang
   try { local = false; } catch (e) {}
   if (!LH.conn()) setTimeout(checkSetup, 300);
+
+  /* ---------- tombol kembali di HP ----------
+   * Kembali menutup jendela/pop-up yang terbuka, lalu mundur ke halaman
+   * sebelumnya. Di halaman paling awal muncul pesan; tekan sekali lagi
+   * dalam 2 detik untuk keluar. */
+  (function () {
+    var MSG = 'Tekan tombol kembali sekali lagi untuk keluar', lastRoot = 0, rearm = null;
+    function closeInner(dry) {
+      var cd = document.getElementById('cropdlg');
+      if (cd && cd.open) { if (!dry) { var cb = cd.querySelector('[data-cp="no"]'); if (cb) cb.click(); else cd.close(); } return true; }
+      var od = document.querySelector('dialog[open]:not(#dlg):not(#cropdlg)');
+      if (od) { if (!dry) od.close(); return true; }
+      var md = document.getElementById('dlg');
+      if (md && md.open) { if (!dry) closeModal(); return true; }
+      var um = document.getElementById('umenu');
+      if (um && !um.hidden) { if (!dry) um.hidden = true; return true; }
+      if (S.rgo || S.fdd) { if (!dry) { S.rgo = false; S.rgA = null; S.fdd = null; render(); } return true; }
+      if (S.view === 'pengaturan' && S.setSec && !setWide()) { if (!dry) { S.setSec = null; toolsFor = null; render(); window.scrollTo(0, 0); } return true; }
+      return false;
+    }
+    // Pindah halaman hanya bila alamat benar-benar berubah
+    removeEventListener('hashchange', route);
+    addEventListener('hashchange', function () { if (location.hash.slice(1) === S.view) return; route(); });
+    // Tombol Kembali di halaman profil mundur lewat riwayat
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-act="profback"]');
+      if (!a || !S.profBack || S.profBack === 'profil' || (history.state && history.state.lh)) return;
+      e.preventDefault(); e.stopPropagation(); history.back();
+    }, true);
+
+    var C = window.Capacitor, App = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.App;
+    if (App) {
+      // Aplikasi Android (APK)
+      App.addListener('backButton', function (ev) {
+        if (closeInner()) return;
+        if (ev && ev.canGoBack) { history.back(); return; }
+        var now = Date.now();
+        if (now - lastRoot < 2000) { App.exitApp(); return; }
+        lastRoot = now; toast(MSG);
+      });
+      return;
+    }
+    // Web / aplikasi yang dipasang dari browser
+    try { history.replaceState({ lh: 'base' }, ''); history.pushState({ lh: 'guard' }, ''); } catch (e) { return; }
+    addEventListener('popstate', function (e) {
+      var st = e.state || {};
+      // Tutup pop-up dulu; alamat dikembalikan sebelum tampilan digambar ulang
+      if (closeInner(true)) { history.pushState(st.lh === 'base' ? { lh: 'guard' } : null, '', '#' + S.view); closeInner(); return; }
+      if (st.lh !== 'base') return;
+      // Halaman paling awal: sekali lagi dalam 2 detik untuk keluar
+      toast(MSG); clearTimeout(rearm);
+      rearm = setTimeout(function () { if (history.state && history.state.lh === 'base') history.pushState({ lh: 'guard' }, ''); }, 2000);
+    });
+  })();
 })();
