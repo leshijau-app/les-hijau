@@ -830,6 +830,8 @@ html body #dlg #mcont .mb .f:not(:has(textarea))>span,html body[data-view=pengat
 .prc .f input:focus{outline:none;background:light-dark(#f7f0db,#3a3423)!important;box-shadow:0 0 0 1.5px #d9c48a!important}
 .prc .f input:disabled{background:transparent!important;color:var(--mut)!important;font-weight:500}
 .prc .f input::placeholder{color:light-dark(#aaa28a,#8f8770);font-weight:400}
+.prc .f select{flex:0 0 60%;width:60%!important;max-width:60%;border:0!important;border-radius:7px!important;background:light-dark(#fbf8ee,#2e2a1d)!important;color:light-dark(#3d3a2f,#ece3c8)!important;padding:5px 10px!important;min-height:0!important;height:auto!important;text-align:right;text-align-last:right;font-size:14px!important;font-weight:600;box-shadow:none!important;appearance:none;-webkit-appearance:none;cursor:pointer}
+.prc .f select:focus{outline:none;background:light-dark(#f7f0db,#3a3423)!important;box-shadow:0 0 0 1.5px #d9c48a!important}
 .prn{margin:10px 0 0!important}
 .prb{display:flex;justify-content:flex-end;margin-top:12px}
 /* akun per peran */
@@ -1013,8 +1015,18 @@ dialog::backdrop{background:#0008}
 .pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pick label{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:14px;font-weight:700}.pick label:has(input:checked){border-color:var(--g);background:var(--g2)}.pick input{position:absolute;opacity:0}.pick label:has(input:focus-visible){outline:3px solid var(--acc)}.sw{display:flex;gap:4px}.sw i{width:22px;height:22px;border-radius:6px;display:block;border:1px solid #0002}
 .note{background:var(--g2);border-radius:12px;padding:12px 14px;font-size:14px}
 .hist{display:flex;gap:4px;flex-wrap:wrap}
+#cropdlg{border:0;border-radius:18px;padding:16px;width:min(344px,94vw);max-width:94vw;background:light-dark(#fff,#1b211e);color:inherit;box-shadow:0 20px 60px #0004}
+#cropdlg::backdrop{background:#0009}
+#cropdlg[open]{display:flex;flex-direction:column;gap:12px}
+.cp-h b{display:block;font-size:16px}.cp-h small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.4}
+.cp-v{position:relative;width:280px;height:280px;margin:0 auto;border-radius:14px;overflow:hidden;background:#111;touch-action:none}
+.cp-v canvas{width:280px;height:280px;display:block;cursor:grab;touch-action:none}.cp-v canvas:active{cursor:grabbing}
+.cp-m{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px #0008;pointer-events:none;outline:1.5px solid #fffa;outline-offset:-1.5px}
+.cp-z{display:flex;align-items:center;gap:10px;color:var(--mut)}.cp-z input{flex:1;accent-color:#1f9d55}
+.cp-f{display:flex;gap:8px;align-items:center}.cp-f .btn{min-height:36px;padding:6px 14px;font-size:13.5px;border-radius:10px}
 </style>
 <dialog id="dlg"><form id="mform" method="dialog"><div id="mcont"></div></form></dialog>
+<dialog id="cropdlg" aria-labelledby="cp_t"><div class="cp-h"><b id="cp_t">Atur foto</b><small>Geser foto untuk mengatur posisi. Perbesar dengan slider, cubit, atau roda mouse.</small></div><div class="cp-v"><canvas width="560" height="560" aria-label="Pratinjau potongan foto"></canvas><i class="cp-m" aria-hidden="true"></i></div><div class="cp-z"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg><input type="range" id="cp_z" min="1" max="4" step="0.01" value="1" aria-label="Perbesar foto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></div><div class="cp-f"><button type="button" class="btn sec" data-cp="rot" title="Putar 90°">Putar</button><span style="flex:1"></span><button type="button" class="btn sec" data-cp="no">Batal</button><button type="button" class="btn" data-cp="ok">Pakai foto</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -1426,7 +1438,7 @@ murid:{
   const qq=S.f.mq.trim().toLowerCase();
   const L=all.filter(s=>(S.f.kat==='semua'||s.kat===S.f.kat)&&lokOk(s.lokasi)&&(S.f.mst==='semua'||(s.status||'aktif')===S.f.mst)&&(!qq||[s.nama,s.sekolah,s.ortu,s.hp].join(' ').toLowerCase().includes(qq))).sort((a,b)=>(+a.induk||1e9)-(+b.induk||1e9)||a.nama.localeCompare(b.nama));
   const row=s=>{const op=S.mex===s.id,st=s.status||'aktif',g=S.guru.get(s.guru)?.nama,wa=waNum(s.hp),t=tarifOf(s);
-   const det=[[s.sekolah||s.kelas?[s.sekolah,s.kelas&&('kelas '+s.kelas)].filter(Boolean).join(' · '):'' ,'Sekolah'],[[s.ortu,s.hp].filter(Boolean).join(' · '),'Orang tua'],[g||'','Guru'],[t?rp(t)+(s.tarif?' (khusus)':''):'','SPP / bulan'],[s.alamat||'','Alamat rumah']].filter(x=>x[0]);
+   const det=[[jkl(s.jk),'Jenis kelamin'],[s.sekolah||s.kelas?[s.sekolah,s.kelas&&('kelas '+s.kelas)].filter(Boolean).join(' · '):'' ,'Sekolah'],[[s.ortu,s.hp].filter(Boolean).join(' · '),'Orang tua'],[g||'','Guru'],[t?rp(t)+(s.tarif?' (khusus)':''):'','SPP / bulan'],[s.alamat||'','Alamat rumah']].filter(x=>x[0]);
    return `<div class="crw${op?' op':''}"><button type="button" class="crh" data-act="mex" data-id="${s.id}" aria-expanded="${op}">${avHtml(s)}<span class="crn"><b>${esc(s.nama)}</b><small>${s.induk?'#'+esc(s.induk)+' · ':''}${esc(s.kat)}${s.lokasi?' · '+esc(s.lokasi):''}</small></span>${stb(st)}<svg class="crc mcrc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     ${op?`<div class="crx mdx">${det.length?`<dl class="mdl">${det.map(([v,l])=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}<div class="mdb">${wa?`<a class="cbt" href="https://wa.me/${wa}" target="_blank" rel="noopener">WA orang tua</a>`:''}${can('owner','admin')?`<button type="button" class="cbt g" data-act="newbayar" data-id="${s.id}">${IC_PAY}Catat bayar</button>`:''}<button type="button" class="cbt" data-act="murid" data-id="${s.id}">Ubah data</button></div></div>`:''}</div>`};
   return `<div class="card ccard">${L.length?L.map(row).join(''):'<p class="empty">Tidak ada murid yang cocok.</p>'}</div>`;
@@ -1451,7 +1463,7 @@ guru:{
   const G=all.filter(g=>lokOk(g.lokasi||[])&&(F.gst==='semua'||(g.status==='nonaktif'?'nonaktif':'aktif')===F.gst)&&(F.gkat==='semua'||(g.kat||[]).includes(F.gkat))&&(!qq||[g.nama,g.mapel,g.hp].join(' ').toLowerCase().includes(qq))).sort((a,b)=>a.nama.localeCompare(b.nama));
   const row=g=>{const op=S.gex===g.id,na=g.status==='nonaktif',pd=paid[g.id]||0,wa=waNum(g.hp);
    const pill=na?stb('berhenti').replace('>Berhenti<','>Nonaktif<'):pd?'<span class="st aktif">Honor dibayar</span>':'<span class="st kurang">Honor belum</span>';
-   const det=[[g.hp||'','No. HP'],[g.mapel||'','Mata pelajaran'],[g.honor?rp(g.honor):'','Honor / bulan'],[String(cnt[g.id]||0)+' murid','Murid'],[pd?rp(pd):'belum','Honor '+perS(S.per)],[g.alamat||'','Alamat rumah']].filter(x=>x[0]);
+   const det=[[jkl(g.jk),'Jenis kelamin'],[g.hp||'','No. HP'],[g.mapel||'','Mata pelajaran'],[g.honor?rp(g.honor):'','Honor / bulan'],[String(cnt[g.id]||0)+' murid','Murid'],[pd?rp(pd):'belum','Honor '+perS(S.per)],[g.alamat||'','Alamat rumah']].filter(x=>x[0]);
    return `<div class="crw${op?' op':''}"><button type="button" class="crh" data-act="gex" data-id="${g.id}" aria-expanded="${op}">${avHtml(g)}<span class="crn"><b>${esc(g.nama)}</b><small>${esc((g.kat||[]).join(', ')||'—')}${lokOf(g.lokasi)?' · '+esc(lokOf(g.lokasi)):''}</small></span>${pill}</button>
     ${op?`<div class="crx mdx"><dl class="mdl">${det.map(([v,l])=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><div class="mdb">${wa?`<a class="cbt" href="https://wa.me/${wa}" target="_blank" rel="noopener">WA guru</a>`:''}${na?'':`<button type="button" class="cbt g" data-act="honor" data-id="${g.id}">${IC_PAY}Bayar honor</button>`}<button type="button" class="cbt" data-act="guru" data-id="${g.id}">Ubah data</button></div></div>`:''}</div>`};
   return `<div class="card ccard">${G.length?G.map(row).join(''):(S.guru.size?'<p class="empty">Tidak ada guru yang cocok.</p>':'<p class="empty">Belum ada data guru. Ketuk ＋ untuk menambah.</p>')}</div>`;
@@ -1621,7 +1633,7 @@ function openModal(kind,id,pre={}){
   if(id){buildIdx();const ps=[];for(let i=5;i>=0;i--)ps.push(addPer(S.per,-i));hist=`<div class="f"><span>Status 6 bulan terakhir</span><div class="hist">${ps.map(p=>{if(!eligible({...s,id},p))return`<span class="st cuti">${perShort(p)} —</span>`;const x=statusOf({...s,id},p);return`<span class="st ${x.k}" title="${STL[x.k]}">${perShort(p)} ${x.k==='lunas'?'✓':x.k==='cuti'?'cuti':rp(x.due)}</span>`}).join('')}</div></div>`}
   h=mshell(id?esc(s.nama):'Tambah murid',`${photoField('m_foto',s.foto,s)}${hist}
    <div class="two">${fld('No. induk','m_induk',`<input id="m_induk" type="number" value="${esc(s.induk)}">`)}${fld('Nama','m_nama',`<input id="m_nama" value="${esc(s.nama)}" required>`)}</div>
-   <div class="two">${fld('Kategori','m_kat',`<select id="m_kat">${opt(KAT,s.kat)}</select>`)}${fld('Lokasi les','m_lok',`<select id="m_lok"><option value="">—</option>${opt(LOK(),s.lokasi||'')}</select>`)}</div><div class="two">${fld('Status','m_st',`<select id="m_st">${opt([['aktif','Aktif'],['cuti','Cuti'],['berhenti','Berhenti']],s.status||'aktif')}</select>`)}</div>
+   <div class="two">${fld('Kategori','m_kat',`<select id="m_kat">${opt(KAT,s.kat)}</select>`)}${fld('Lokasi les','m_lok',`<select id="m_lok"><option value="">—</option>${opt(LOK(),s.lokasi||'')}</select>`)}</div><div class="two">${fld('Jenis kelamin','m_jk',jkSel('m_jk',s.jk))}${fld('Status','m_st',`<select id="m_st">${opt([['aktif','Aktif'],['cuti','Cuti'],['berhenti','Berhenti']],s.status||'aktif')}</select>`)}</div>
    <div class="two">${fld('Asal sekolah','m_sek',`<input id="m_sek" value="${esc(s.sekolah)}">`)}${fld('Kelas','m_kelas',`<input id="m_kelas" value="${esc(s.kelas)}">`)}</div>
    <div class="two">${fld('Nama orang tua','m_ortu',`<input id="m_ortu" value="${esc(s.ortu)}">`)}${fld('No. HP / WhatsApp','m_hp',`<input id="m_hp" type="tel" inputmode="tel" value="${esc(s.hp)}" placeholder="08…">`)}${fld('Alamat rumah','m_alamat',`<input id="m_alamat" value="${esc(s.alamat||'')}" placeholder="Jalan, RT/RW, kelurahan">`)}</div>
    <div class="two">${fld('Tarif khusus /bulan','m_tarif',`<input id="m_tarif" type="number" inputmode="numeric" min="0" step="1000" value="${+s.tarif||''}" placeholder="Default ${rp((c.tarif||{})[s.kat]||0)}">`)}${fld('Mulai les (bulan)','m_masuk',`<input id="m_masuk" type="month" value="${esc(s.masuk||'')}">`)}</div>
@@ -1632,7 +1644,7 @@ function openModal(kind,id,pre={}){
  if(kind==='guru'){
   const g=id?{...S.guru.get(id)}:{nama:'',hp:'',kat:[],mapel:'',honor:'',status:'aktif',catatan:'',lokasi:S.f.lok!=='semua'?[S.f.lok]:[]};const ks=new Set(g.kat||[]),ls=new Set(Array.isArray(g.lokasi)?g.lokasi:g.lokasi?[g.lokasi]:[]);
   h=mshell(id?'Ubah guru':'Tambah guru',`${photoField('g_foto',g.foto,g)}${fld('Nama','g_nama',`<input id="g_nama" value="${esc(g.nama)}" required>`)}
-   ${fld('No. HP','g_hp',`<input id="g_hp" type="tel" value="${esc(g.hp)}">`)}${fld('Alamat rumah','g_alamat',`<input id="g_alamat" value="${esc(g.alamat||'')}" placeholder="Jalan, RT/RW, kelurahan">`)}
+   <div class="two">${fld('Jenis kelamin','g_jk',jkSel('g_jk',g.jk))}${fld('No. HP','g_hp',`<input id="g_hp" type="tel" value="${esc(g.hp)}">`)}</div>${fld('Alamat rumah','g_alamat',`<input id="g_alamat" value="${esc(g.alamat||'')}" placeholder="Jalan, RT/RW, kelurahan">`)}
    <div class="f"><span>Mengajar kategori</span><div class="checks">${KAT.map(k=>`<label><input type="checkbox" id="g_k_${k}"${ks.has(k)?' checked':''}> ${k}</label>`).join('')}</div></div>
    <div class="f"><span>Lokasi mengajar</span><div class="checks">${LOK().map((l,i)=>`<label><input type="checkbox" id="g_l_${i}"${ls.has(l)?' checked':''}> ${esc(l)}</label>`).join('')}</div></div>
    ${fld('Mata pelajaran','g_mapel',`<input id="g_mapel" value="${esc(g.mapel)}" placeholder="mis. Matematika, B. Inggris">`)}
@@ -1773,8 +1785,8 @@ function exData(k){buildIdx();const M=rangeMonths(),set=new Set(M),c=cfg(),per=r
   D.saran.push(bh>baru?'Murid berhenti lebih banyak daripada murid baru. Tanyakan alasan berhenti kepada orang tua dan perkuat promosi pendaftaran.':'Jumlah murid tumbuh atau stabil. Pertahankan kualitas les dan minta orang tua merekomendasikan les ke kenalannya.');
   if(zero.length)D.saran.push(`Kategori ${zero.join(', ')} belum punya murid pada periode ini. Pertimbangkan promosi khusus atau tinjau ulang tarifnya.`);
   if(noHp)D.saran.push(`${noHp} murid belum punya nomor WhatsApp orang tua. Lengkapi datanya supaya pengingat SPP bisa dikirim.`);
-  D.cols=[{h:'No',t:'n',pw:5},{h:'Nama',pw:17},{h:'Kategori',pw:10},{h:'Lokasi',pw:9},{h:'Sekolah',x:1},{h:'Kelas',pw:7},{h:'Orang tua',pw:14},{h:'No. HP',pw:13},{h:'Alamat',x:1},{h:'SPP/bulan',t:'rp',pw:13},{h:'Guru',x:1},{h:'Status',pw:9},{h:'Mulai',x:1}];
-  D.rows=A.map(s=>[+s.induk||'',s.nama,s.kat,lokOf(s.lokasi),s.sekolah||'',s.kelas||'',s.ortu||'',s.hp||'',s.alamat||'',tarifOf(s),S.guru.get(s.guru)?.nama||'',STL[st(s)]||st(s),s.masuk?perS(s.masuk):'']);
+  D.cols=[{h:'No',t:'n',pw:5},{h:'Nama',pw:15},{h:'L/P',pw:5},{h:'Kategori',pw:10},{h:'Lokasi',pw:9},{h:'Sekolah',x:1},{h:'Kelas',pw:7},{h:'Orang tua',pw:13},{h:'No. HP',pw:13},{h:'Alamat',x:1},{h:'SPP/bulan',t:'rp',pw:13},{h:'Guru',x:1},{h:'Status',pw:9},{h:'Mulai',x:1}];
+  D.rows=A.map(s=>[+s.induk||'',s.nama,s.jk||'',s.kat,lokOf(s.lokasi),s.sekolah||'',s.kelas||'',s.ortu||'',s.hp||'',s.alamat||'',tarifOf(s),S.guru.get(s.guru)?.nama||'',STL[st(s)]||st(s),s.masuk?perS(s.masuk):'']);
   D.total=['','Total '+A.length+' murid','','','','','','','',A.reduce((a,s)=>a+tarifOf(s),0),'','',''];
  }
  if(k==='guru'){D.title='Data Guru';D.sheet='Data Guru';
@@ -1794,8 +1806,8 @@ function exData(k){buildIdx();const M=rangeMonths(),set=new Set(M),c=cfg(),per=r
   D.saran.push(sh>.6?'Porsi honor sudah di atas 60%. Tinjau skema honor atau tambah murid per kelas supaya laba tetap terjaga.':'Porsi honor masih wajar. Skema honor saat ini bisa dipertahankan.');
   if(act.length&&tm/act.length>12)D.saran.push('Rata-rata murid per guru cukup tinggi. Pertimbangkan menambah guru supaya kualitas les terjaga.');
   if(nol.length)D.saran.push('Bagikan murid baru ke guru yang belum memiliki murid, atau ubah statusnya menjadi nonaktif.');
-  D.cols=[{h:'Nama',pw:18},{h:'Kategori ajar',pw:15},{h:'Lokasi',pw:13},{h:'Mapel',x:1},{h:'Murid',t:'n',pw:8},{h:'Honor/bulan',t:'rp',pw:14},{h:'Honor dibayar',t:'rp',pw:15},{h:'Status',pw:10},{h:'No. HP',x:1},{h:'Alamat',x:1}];
-  D.rows=G.map(g=>[g.nama,(g.kat||[]).join(', '),lokOf(g.lokasi),g.mapel||'',mur(g),+g.honor||0,hon(g),g.status==='nonaktif'?'Nonaktif':'Aktif',g.hp||'',g.alamat||'']);
+  D.cols=[{h:'Nama',pw:18},{h:'L/P',pw:6},{h:'Kategori ajar',pw:15},{h:'Lokasi',pw:13},{h:'Mapel',x:1},{h:'Murid',t:'n',pw:8},{h:'Honor/bulan',t:'rp',pw:14},{h:'Honor dibayar',t:'rp',pw:15},{h:'Status',pw:10},{h:'No. HP',x:1},{h:'Alamat',x:1}];
+  D.rows=G.map(g=>[g.nama,g.jk||'',(g.kat||[]).join(', '),lokOf(g.lokasi),g.mapel||'',mur(g),+g.honor||0,hon(g),g.status==='nonaktif'?'Nonaktif':'Aktif',g.hp||'',g.alamat||'']);
   D.total=['Total '+G.length+' guru','','','',tm,'',th,'','',''];
  }
  if(k==='bayar'){D.title='Daftar Pembayaran';D.sheet='Pembayaran';
@@ -1970,13 +1982,13 @@ async function saveMurid(){
  const nama=val('m_nama');if(!nama){toast('Nama wajib diisi.');return}
  const id=S.modal.id||uid('m');const old=S.modal.id?S.murid.get(id):{};
  const fo=await resolveFoto('m_foto',old,nama);
- const d={...old,...fo,induk:+val('m_induk')||'',nama,kat:val('m_kat'),lokasi:val('m_lok'),status:val('m_st'),sekolah:val('m_sek'),kelas:val('m_kelas'),ortu:val('m_ortu'),hp:val('m_hp'),alamat:val('m_alamat'),tarif:+val('m_tarif')||0,masuk:val('m_masuk'),guru:val('m_guru'),catatan:val('m_cat')};
+ const d={...old,...fo,induk:+val('m_induk')||'',nama,jk:val('m_jk'),kat:val('m_kat'),lokasi:val('m_lok'),status:val('m_st'),sekolah:val('m_sek'),kelas:val('m_kelas'),ortu:val('m_ortu'),hp:val('m_hp'),alamat:val('m_alamat'),tarif:+val('m_tarif')||0,masuk:val('m_masuk'),guru:val('m_guru'),catatan:val('m_cat')};
  if(await put('murid',id,d)){closeModal();toast('Data murid disimpan.')}
 }
 async function saveGuru(){
  const nama=val('g_nama');if(!nama){toast('Nama wajib diisi.');return}
  const id=S.modal.id||uid('g');const og=S.modal.id?S.guru.get(id)||{}:{};const fo=await resolveFoto('g_foto',og,nama);
- const d={...fo,nama,hp:val('g_hp'),alamat:val('g_alamat'),kat:KAT.filter(k=>chk('g_k_'+k)),lokasi:LOK().filter((l,i)=>chk('g_l_'+i)),mapel:val('g_mapel'),honor:+val('g_honor')||0,status:val('g_st'),catatan:val('g_cat')};
+ const d={...fo,nama,jk:val('g_jk'),hp:val('g_hp'),alamat:val('g_alamat'),kat:KAT.filter(k=>chk('g_k_'+k)),lokasi:LOK().filter((l,i)=>chk('g_l_'+i)),mapel:val('g_mapel'),honor:+val('g_honor')||0,status:val('g_st'),catatan:val('g_cat')};
  if(await put('guru',id,d)){closeModal();toast('Data guru disimpan.')}
 }
 async function saveKeluar(){
@@ -2001,7 +2013,7 @@ async function saveCfg(T){leSync();const c=cfg(),d={...c,logo:LOGO_FIX,tema:TEMA
 const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
 async function exp(kind){
  buildIdx();let R=[],fn='';
- if(kind==='murid'){fn='murid.csv';R=[['No','Nama','Kategori','Lokasi','Sekolah','Kelas','Orang tua','HP','Tarif','Guru','Status','Mulai','Catatan'],...muridArr().map(s=>[s.induk,s.nama,s.kat,s.lokasi||'',s.sekolah,s.kelas,s.ortu,s.hp,tarifOf(s),S.guru.get(s.guru)?.nama||'',s.status,s.masuk,s.catatan])]}
+ if(kind==='murid'){fn='murid.csv';R=[['No','Nama','L/P','Kategori','Lokasi','Sekolah','Kelas','Orang tua','HP','Tarif','Guru','Status','Mulai','Catatan'],...muridArr().map(s=>[s.induk,s.nama,s.jk||'',s.kat,s.lokasi||'',s.sekolah,s.kelas,s.ortu,s.hp,tarifOf(s),S.guru.get(s.guru)?.nama||'',s.status,s.masuk,s.catatan])]}
  if(kind==='bayar'){fn='pembayaran.csv';R=[['Bulan','Tanggal','Murid','Kategori','Jenis','SPP','Pendaftaran','Buku','Lain','Total','Cara bayar','Dicek','Keterangan'],...[...S.bayar.values()].sort((a,b)=>(a.per+a.tgl).localeCompare(b.per+b.tgl)).map(r=>[r.per,r.tgl,nm(r.sid),S.murid.get(r.sid)?.kat||'',r.tipe,r.spp,r.daftar,(r.buku||[]).map(b=>b.n).join(' + '),r.lain,totalOf(r),r.metode,r.petugas,r.ket])]}
  if(kind==='status'){fn='status-'+S.per+'.csv';R=[['Murid','Kategori','Lokasi','Tarif','Dibayar','Status','Kurang','Tunggakan lalu'],...rows(S.per).map(r=>[r.s.nama,r.s.kat,r.s.lokasi||'',r.x.t,r.x.paid,STL[r.x.k],r.x.due,r.a.sum])]}
  if(kind==='keluar'){fn='pengeluaran.csv';R=[['Tanggal','Pos','Keterangan','Guru','Jumlah'],...[...S.keluar.values()].sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||'')).map(r=>[r.tgl,r.kat,r.ket,S.guru.get(r.guru)?.nama||'',r.jml])]}
@@ -2066,7 +2078,7 @@ const EN=[
 ['Akun & hak akses','Accounts & access'],['Buat akun guru','Create teacher account'],['Buat akun Owner','Create Owner account'],['Buat akun & masuk','Create account & sign in'],['Buat akun','Create account'],['Akun terdaftar','Registered accounts'],['Hak akses tiap peran','Access per role'],['Bisa melihat','Can see'],['Bisa mengubah','Can change'],['Password awal','Initial password'],['Password baru','New password'],['Ulangi password','Repeat password'],['kosongkan bila tetap','leave blank to keep'],['minimal 6 karakter','at least 6 characters'],['huruf kecil, angka, titik','lowercase letters, numbers, dots'],['Jadikan admin','Make admin'],['Data guru','Teacher record'],['— tidak ditautkan —','— not linked —'],['Masuk ke','Sign in to'],['Anda sudah keluar.','You have signed out.'],['Akun Owner dibuat.','Owner account created.'],['Peran','Role'],['(Anda)','(you)'],
 ['Usaha & tarif','Business & rates'],['Nama usaha','Business name'],['SPP Calistung /bulan','Calistung fee /month'],['SPP SD /bulan','SD fee /month'],['SPP SMP /bulan','SMP fee /month'],['SPP SMA /bulan','SMA fee /month'],['Biaya pendaftaran','Registration fee'],['Jatuh tempo (tanggal)','Due date (day)'],['Mulai pencatatan','Start of records'],['Daftar pilihan','Option lists'],['Buku & modul (satu per baris: nama = harga)','Books & modules (one per line: name = price)'],['Cara bayar (satu per baris)','Payment methods (one per line)'],['Petugas pengecek (satu per baris)','Checkers (one per line)'],['Lokasi les (satu per baris)','Tutoring locations (one per line)'],['Pos pengeluaran (satu per baris)','Expense items (one per line)'],['Template pengingat','Reminder template'],['Pesan WhatsApp','WhatsApp message'],['Simpan pengaturan','Save settings'],['Ekspor data','Export data'],['Data contoh','Sample data'],['Hapus semua data contoh','Delete all sample data'],['Pindahkan bukti ke Google Drive','Move proofs to Google Drive'],['Buka folder Google Drive','Open Google Drive folder'],['Bukti pembayaran (foto atau PDF, maks. 10 MB)','Payment proof (photo or PDF, max 10 MB)'],['Bukti pembayaran','Payment proof'],['Pilih foto atau PDF','Choose photo or PDF'],['Belum diatur','Not set'],['Bahasa (perangkat ini)','Language (this device)'],['Bahasa','Language'],['Pilihan bahasa hanya berlaku di perangkat ini.','The language choice applies to this device only.'],
 ['Untuk bulan','For month'],['Tanggal bayar','Payment date'],['SPP per bulan','Fee per month'],['Jumlah bulan SPP','Months of fees'],['Lain-lain (Rp)','Other (Rp)'],['Cara bayar','Payment method'],['Dicek oleh','Checked by'],['Bayar separuh dulu','Paid half first'],['Lunas khusus','Special rate'],['Nominal khusus (Rp)','Special amount (Rp)'],['Deposit cuti (Rp)','Leave deposit (Rp)'],['Jatah cuti per tahun (bulan)','Leave quota per year (months)'],['Deposit per bulan cuti','Deposit per leave month'],['Tandai pendaftar baru','Mark as new registrant'],['— pilih murid —','— choose student —'],['Semua pembayaran','All payments'],['Semua kategori','All categories'],['Semua lokasi','All locations'],['Semua status','All statuses'],['Status bulan ini','This month\'s status'],['Status pembayaran','Payment status'],['Cari nama murid…','Search student name…'],['Cari nama, sekolah, orang tua…','Search name, school, parent…'],['Transaksi','Transactions'],
-['Asal sekolah','School'],['Sekolah / kelas','School / class'],['Nama orang tua','Parent name'],['Orang tua · HP','Parent · Phone'],['No. HP / WhatsApp','Phone / WhatsApp'],['No. induk','Student no.'],['No. HP','Phone'],['Mulai les (bulan)','Started (month)'],['Tarif khusus /bulan','Special rate /month'],['Tarif/bulan','Rate/month'],['Guru pengajar','Teacher'],['Lokasi mengajar','Teaching location'],['Lokasi (opsional)','Location (optional)'],['Mengajar kategori','Teaches category'],['Mata pelajaran','Subjects'],['mis. Matematika, B. Inggris','e.g. Maths, English'],['Honor per bulan','Fee per month'],['Honor/bulan','Fee/month'],['Honor dibayar','Fee paid'],['Bayar honor','Pay fee'],['Guru (untuk honor)','Teacher (for fees)'],['Bersama / otomatis','Shared / automatic'],['Mengajar','Teaches'],['Jumlah (Rp)','Amount (Rp)'],
+['Asal sekolah','School'],['Jenis kelamin','Gender'],['Laki-laki','Male'],['Perempuan','Female'],['Sekolah / kelas','School / class'],['Nama orang tua','Parent name'],['Orang tua · HP','Parent · Phone'],['No. HP / WhatsApp','Phone / WhatsApp'],['No. induk','Student no.'],['No. HP','Phone'],['Mulai les (bulan)','Started (month)'],['Tarif khusus /bulan','Special rate /month'],['Tarif/bulan','Rate/month'],['Guru pengajar','Teacher'],['Lokasi mengajar','Teaching location'],['Lokasi (opsional)','Location (optional)'],['Mengajar kategori','Teaches category'],['Mata pelajaran','Subjects'],['mis. Matematika, B. Inggris','e.g. Maths, English'],['Honor per bulan','Fee per month'],['Honor/bulan','Fee/month'],['Honor dibayar','Fee paid'],['Bayar honor','Pay fee'],['Guru (untuk honor)','Teacher (for fees)'],['Bersama / otomatis','Shared / automatic'],['Mengajar','Teaches'],['Jumlah (Rp)','Amount (Rp)'],
 ['Dashboard','Dashboard'],['Laba rugi','Profit & loss'],['Pembayaran','Payments'],['Pengeluaran','Expenses'],['Pengingat','Reminders'],['Pengaturan','Settings'],['Kelas saya','My class'],['Honor saya','My fees'],['Murid','Students'],['Guru','Teachers'],['Akun','Accounts'],['Masuk','Sign in'],['Keluar','Sign out'],['Simpan','Save'],['Batal','Cancel'],['Tutup','Close'],['Ubah','Edit'],['Hapus','Delete'],['Detail','Details'],['Klik lagi','Click again'],
 ['Pemasukan','Income'],['Pendapatan','Revenue'],['Beban','Expenses'],['Pendaftaran','Registration'],['Buku & modul','Books & modules'],['Lain-lain','Other'],['Lainnya','Other'],['Sewa tempat','Rent'],['Listrik & air','Electricity & water'],['Honor guru','Teacher fees'],['Penagihan','Collection'],['Tagihan','Billed'],['Diterima','Received'],['Dibayar','Paid'],['Dicek','Checked'],['Rincian','Breakdown'],['Keterangan','Notes'],['Catatan','Notes'],['Kategori','Category'],['Lokasi','Location'],['Tanggal','Date'],['Jumlah','Amount'],['Jenis','Type'],['Pos','Item'],['Tarif','Rate'],['Kelas','Class'],['Nama','Name'],['Status','Status'],['Bersama','Shared'],['Bulan ini','This month'],['Tahun','Year'],['s.d.','to'],
 ['Atur usaha, tarif, dan daftar pilihan','Business, rates and option lists'],['SPP & pendaftaran','Fees & registration'],['Harga buku & modul','Book & module prices'],['Harga buku','Book prices'],['Lokasi les','Tutoring locations'],['Pos pengeluaran','Expense items'],['Petugas pengecek','Checkers'],['Nilai SPP per bulan','Monthly fee'],['Biaya pendaftaran (sekali bayar)','Registration fee (one-off)'],['Belum ada isi.','Nothing yet.'],['Belum ada buku.','No books yet.'],['Nama buku','Book name'],['Nama petugas','Checker name'],['Hapus baris','Delete row'],['Titik impas / bulan','Break-even / month'],['Tambah buku','Add book'],['Tambah','Add'],['Umum','General'],['Usaha','Business'],['Harga','Price'],['Kode:','Codes:'],['Tunggakan','Arrears'],['penagihan','collection'],['aman','safe'],['kurang','short'],['Per kategori','By category'],['Status lunas','Paid status'],['lunas','paid'],['Pemasukan vs pengeluaran','Income vs expenses'],['Lihat semua','See all'],['tunggakan','arrears'],['Lunas','Paid'],['honor','fees'],['aktif','active'],['Belum','Unpaid'],['Semua','All'],['pengeluaran','expenses'],['Per pos','By item'],['Kurang','Underpaid'],['Cuti','On leave'],['Bayar','Pay'],['Aktif','Active'],['Nonaktif','Inactive'],['Berhenti','Stopped'],['khusus','special'],['belum','no'],['murid','students'],['bulan','months'],['bln','mo'],['tunggakan','arrears'],['laba','profit'],['rugi','loss'],['masuk','in'],['keluar','out'],['dari','of'],['ke','to'],['Default','Default'],
@@ -2100,9 +2112,10 @@ async function authAct(act,btn){
   if(ok){sessSet({u,h:hash.slice(0,12)});whoSig='';S.view=null;toolsFor=null;render();toast('Akun Owner dibuat.')}}
 }
 const DEF_PW='krakatau123';
+const JKO=[['','—'],['L','Laki-laki'],['P','Perempuan']],jkl=v=>v==='L'?'Laki-laki':v==='P'?'Perempuan':'',jkSel=(id,v)=>`<select id="${id}">${opt(JKO,v||'')}</select>`;
 async function mkAkun(btn){const nama=val('n_nama').trim(),u=val('n_user').trim().toLowerCase(),pw=DEF_PW,g=val('n_guru'),ad=chk('n_admin');
  if(!nama)return aerr('Isi nama.','nerr');if(!UNAME.test(u))return aerr('Username 3–24 karakter: huruf kecil, angka, titik, atau garis bawah.','nerr');if(S.akun.has('u_'+u))return aerr('Username sudah dipakai.','nerr');if(!g)return aerr('Pilih data guru yang ditautkan.','nerr');
- btn.disabled=true;const salt=newSalt(),hash=await pwHash(pw,salt);const ok=await put('akun','u_'+u,{kind:'login',username:u,nama,role:'guru',admin:ad,guruId:g,status:'aktif',salt,hash,mustReset:true,at:Date.now()});btn.disabled=false;
+ btn.disabled=true;const salt=newSalt(),hash=await pwHash(pw,salt);const ok=await put('akun','u_'+u,{kind:'login',username:u,nama,jk:val('n_jk')||S.guru.get(g)?.jk||'',role:'guru',admin:ad,guruId:g,status:'aktif',salt,hash,mustReset:true,at:Date.now()});btn.disabled=false;
  if(ok){S.akNew=0;toolsFor=null;render();copyText(`Akun ${cfg().nama||'Les Hijau'}\nUsername: ${u}\nPassword awal: ${pw}\nBuka aplikasi, masuk dengan akun ini, lalu ganti password Anda.`);toast('Akun dibuat. Pesan berisi username & password disalin.')}}
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const b=f.querySelector('[data-act]');if(b)b.click()});
 /* ---------- events ---------- */
@@ -2144,7 +2157,8 @@ document.addEventListener('click',async e=>{
  if(act==='umenu'){const m=$('#umenu');if(m){m.hidden=!m.hidden;a.setAttribute('aria-expanded',String(!m.hidden))}return}
  if(['login','setupowner','logout'].includes(act)){e.preventDefault();authAct(act,a);return}
  if(act==='kbukti'){const k=S.keluar.get(id);if(k&&k.bukti&&(can('owner','admin')||k.guru===role().guruId))showBukti(k.bukti);return}
- if(act==='profil'){const m=$('#umenu');if(m)m.hidden=true;if(location.hash==='#profil'){S.view='profil';toolsFor=null;render()}else location.hash='profil';return}
+ if(act==='profback'){const b=S.profBack&&VW[S.profBack]&&S.profBack!=='profil'?S.profBack:(VW.kelas&&role().role==='guru'&&!can('owner','admin')?'kelas':'dashboard');if(location.hash==='#'+b){S.view=b;toolsFor=null;render()}else location.hash=b;return}
+ if(act==='profil'){const m=$('#umenu');if(m)m.hidden=true;if(S.view!=='profil')S.profBack=S.view;if(location.hash==='#profil'){S.view='profil';toolsFor=null;render()}else location.hash='profil';return}
  if(act==='goekspor'){const m=$('#umenu');if(m)m.hidden=true;if(!can('owner','admin'))return;if(can('owner')){S.setSec={t:'umum',i:5,l:'Ekspor data'};location.hash==='#pengaturan'?(toolsFor=null,render()):location.hash='pengaturan'}else location.hash='ekspor';return}
  if(act==='saveprof')return saveProf();
  if(act==='savepw')return savePw();
@@ -2161,7 +2175,7 @@ document.addEventListener('click',async e=>{
  if(act==='batalminta'){await del('permintaan',S.me.id||'lokal');toolsFor=null;render();return}
  if(act==='approve'||act==='reject'){const i=+a.dataset.i,m=S.mList?.[i];if(!m)return;if(act==='approve'){const ad=chk('mr_'+i),g=val('mg_'+i);if(!g){toast('Pilih data guru yang ditautkan.');return}if(!await put('akun',m.id,{role:'guru',admin:ad,guruId:g,status:'aktif',nama:m.nama||'',at:Date.now()}))return;toast('Akun disetujui.')}await del('permintaan',m.id);return}
  if(act==='saveakun'){const i=+a.dataset.i,x=S.aList?.[i];if(!x)return;const pw=val('ap_'+i);let d={...S.akun.get(x.id)};delete d.id;
-  if(x.role!=='owner'){d.admin=chk('ar_'+i);d.guruId=val('ag_'+i);d.status=val('as_'+i)||'aktif';if(!d.guruId){toast('Pilih data guru yang ditautkan.');return}}
+  if(x.role!=='owner'){d.jk=val('ajk_'+i);d.admin=chk('ar_'+i);d.guruId=val('ag_'+i);d.status=val('as_'+i)||'aktif';if(!d.guruId){toast('Pilih data guru yang ditautkan.');return}}
   if(pw){if(pw.length<6){toast('Password minimal 6 karakter.');return}d.salt=newSalt();d.hash=await pwHash(pw,d.salt)}
   d.at=Date.now();if(await put('akun',x.id,d)){toast(pw?'Akun disimpan, password diganti.':'Akun disimpan.');const me=myAcc();if(pw&&sessGet()?.u===x.username)sessSet({u:x.username,h:d.hash.slice(0,12)});toolsFor=null;render()}return}
  if(act==='rstakun'){const x=S.aList?.[+a.dataset.i];if(!x)return;if(!a.dataset.armed){a.dataset.armed=1;a.textContent='Klik lagi untuk reset';return}
@@ -2217,10 +2231,28 @@ $('#pnext').addEventListener('click',()=>setPer(addPer(S.per,1)));
 const ini1=o=>esc(((o&&(o.nama||o.username))||'?').trim().split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?');
 const avHtml=(o,cls='pav')=>o&&o.foto?`<i class="${cls} pimg"><img src="${esc(o.foto)}" alt="" loading="lazy"></i>`:`<i class="${cls}">${ini1(o)}</i>`;
 let FOTO={};
-function photoField(id,cur,o){return `<div class="fph" data-fph="${id}"><span class="fphv" id="${id}_v">${cur?`<img src="${esc(cur)}" alt="Foto">`:ini1(o)}</span><div class="fphb"><div class="fphr"><label class="btn sec sm fphl"><input type="file" accept="image/*" id="${id}" class="fphi">${cur?'Ganti foto':'Pilih foto'}</label>${cur?`<button type="button" class="btn sec sm red fphd" data-act="fotodel" data-k="${id}">Hapus</button>`:''}</div><small>JPG atau PNG, otomatis dipotong persegi. Disimpan di Google Drive.</small></div></div>`}
+function photoField(id,cur,o){return `<div class="fph" data-fph="${id}"><span class="fphv" id="${id}_v">${cur?`<img src="${esc(cur)}" alt="Foto">`:ini1(o)}</span><div class="fphb"><div class="fphr"><label class="btn sec sm fphl"><input type="file" accept="image/*" id="${id}" class="fphi">${cur?'Ganti foto':'Pilih foto'}</label>${cur?`<button type="button" class="btn sec sm red fphd" data-act="fotodel" data-k="${id}">Hapus</button>`:''}</div><small>JPG atau PNG. Posisi dan ukuran bisa diatur setelah dipilih. Disimpan di Google Drive.</small></div></div>`}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='k_file'){const f=e.target.files&&e.target.files[0],i=$('#k_fileinfo');if(f&&i)i.textContent='Dipilih: '+f.name+' ('+Math.max(1,Math.round(f.size/1024))+' KB). Diunggah saat disimpan.'}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('fphi'))return;const f=t.files&&t.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Pilih file gambar.');t.value='';return}if(f.size>15*1024*1024){toast('Foto lebih dari 15 MB.');t.value='';return}
- FOTO[t.id]={file:f};const v=document.getElementById(t.id+'_v');if(v){const u=URL.createObjectURL(f);v.innerHTML=`<img src="${u}" alt="Foto baru">`}const l=t.closest('.fphl');if(l&&l.lastChild&&l.lastChild.nodeType===3)l.lastChild.textContent='Ganti foto'});
+ const id=t.id;t.value='';cropFoto(f).then(cf=>{if(!cf)return;FOTO[id]={file:cf};const v=document.getElementById(id+'_v');if(v){const u=URL.createObjectURL(cf);v.innerHTML=`<img src="${u}" alt="Foto baru">`}const l=document.getElementById(id)?.closest('.fphl');if(l&&l.lastChild&&l.lastChild.nodeType===3)l.lastChild.textContent='Ganti foto'})});
+function cropFoto(file){return new Promise(async done=>{let bmp;try{bmp=await createImageBitmap(file)}catch(e){toast('Foto tidak bisa dibuka. Coba JPG atau PNG.');return done(null)}
+ const D=document.getElementById('cropdlg'),cv=D.querySelector('canvas'),zr=D.querySelector('#cp_z'),c=cv.getContext('2d'),W=280,K=cv.width/W,ac=new AbortController(),sg={signal:ac.signal};
+ let rot=0,z=1,x=0,y=0;const P=new Map();let pinch=null;
+ const dims=()=>rot%2?[bmp.height,bmp.width]:[bmp.width,bmp.height],base=()=>{const[w,h]=dims();return W/Math.min(w,h)};
+ function clamp(){const[w,h]=dims(),s=base()*z,hw=Math.max(0,w*s/2-W/2),hh=Math.max(0,h*s/2-W/2);x=Math.max(-hw,Math.min(hw,x));y=Math.max(-hh,Math.min(hh,y))}
+ function paint(ctx,size){const k=size/W,s=base()*z*k;ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.translate(size/2+x*k,size/2+y*k);ctx.rotate(rot*Math.PI/2);ctx.drawImage(bmp,-bmp.width*s/2,-bmp.height*s/2,bmp.width*s,bmp.height*s);ctx.restore()}
+ function draw(){clamp();paint(c,cv.width)}
+ function setZ(nz,cx=0,cy=0){nz=Math.max(1,Math.min(4,nz));const f=nz/z;x=cx+(x-cx)*f;y=cy+(y-cy)*f;z=nz;zr.value=z;draw()}
+ const rel=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)-W/2,(e.clientY-r.top)-W/2]};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z}}},sg);
+ cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2&&pinch){const[a,b]=[...P.values()];setZ(pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);return}x+=e.clientX-o[0];y+=e.clientY-o[1];draw()},sg);
+ const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null};cv.addEventListener('pointerup',up,sg);cv.addEventListener('pointercancel',up,sg);
+ cv.addEventListener('wheel',e=>{e.preventDefault();const[cx,cy]=rel(e);setZ(z*Math.exp(-e.deltaY*0.0015),cx,cy)},{passive:false,signal:ac.signal});
+ zr.addEventListener('input',()=>setZ(+zr.value),sg);
+ const finish=async ok=>{ac.abort();D.close();if(!ok){bmp.close?.();return done(null)}const o=document.createElement('canvas');o.width=o.height=640;paint(o.getContext('2d'),640);bmp.close?.();const b=await new Promise(r=>o.toBlob(r,'image/jpeg',.9));done(b?new File([b],(file.name||'foto').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):null)};
+ D.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;if(b.dataset.cp==='rot'){rot=(rot+1)%4;x=y=0;draw();return}finish(b.dataset.cp==='ok')},sg);
+ D.addEventListener('cancel',e=>{e.preventDefault();finish(false)},sg);
+ zr.value=1;draw();D.showModal()})}
 async function squareJpeg(file,sz=320){const bmp=await createImageBitmap(file),m=Math.min(bmp.width,bmp.height),cv=document.createElement('canvas');cv.width=cv.height=sz;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,sz,sz);c.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,sz,sz);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.84))}
 const blobUrl=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsDataURL(b)});
 async function fotoFolder(){const c=cfg();if(c.driveFotoFolder)return c.driveFotoFolder;try{const id=await driveCall({title:'Les Hijau - Foto Profil',contentMimeType:'application/vnd.google-apps.folder'});if(can('owner'))await put('config','main',{...cfg(),driveFotoFolder:id});return id}catch(e){return null}}
@@ -2234,14 +2266,14 @@ async function resolveFoto(id,old,nama){old=old||{};const keep={foto:old.foto||'
 
 /* ---------- profil saya ---------- */
 async function saveProf(){const me=myAcc();if(!me)return;const nama=val('p_nama').trim();if(!nama){toast('Nama wajib diisi.');return}
- const fo=await resolveFoto('p_foto',me,nama);const d={...S.akun.get(me.id),nama,hp:val('p_hp').trim(),alamat:val('p_alamat').trim(),...fo,at:Date.now()};
+ const fo=await resolveFoto('p_foto',me,nama);const d={...S.akun.get(me.id),nama,jk:val('p_jk'),hp:val('p_hp').trim(),alamat:val('p_alamat').trim(),...fo,at:Date.now()};
  if(!await put('akun',me.id,d))return;
- if(me.guruId&&S.guru.has(me.guruId)){const g=S.guru.get(me.guruId);await put('guru',me.guruId,{...g,nama,hp:d.hp||g.hp||'',alamat:d.alamat||g.alamat||'',...fo})}
+ if(me.guruId&&S.guru.has(me.guruId)){const g=S.guru.get(me.guruId);await put('guru',me.guruId,{...g,nama,jk:d.jk||g.jk||'',hp:d.hp||g.hp||'',alamat:d.alamat||g.alamat||'',...fo})}
  whoSig=null;toast('Profil disimpan.');$('#vbody')?.contains(document.activeElement)&&document.activeElement.blur();render()}
 async function savePw(){const me=myAcc();if(!me)return;const a=val('p_pw1'),b=val('p_pw2');if(a.length<6){toast('Password minimal 6 karakter.');return}if(a!==b){toast('Ulangi password belum sama.');return}
  if(a===DEF_PW){toast('Gunakan password selain password default.');return}const d={...S.akun.get(me.id)};d.salt=newSalt();d.hash=await pwHash(a,d.salt);d.mustReset=false;d.at=Date.now();if(await put('akun',me.id,d)){sessSet({u:me.username,h:d.hash.slice(0,12)});['p_pw1','p_pw2'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=''});toast('Password diganti.');whoSig=null;render()}}
 VW.profil={keepFocus:true,
- head:()=>head('Profil saya','Ubah data diri dan foto Anda. Perubahan langsung tersimpan ke database.'),
+ head(){const me=myAcc(),h=head('Profil saya','Ubah data diri dan foto Anda. Perubahan langsung tersimpan ke database.');if(!me||me.mustReset)return h;return h.replace('<div class="vh"><div>','<div class="vh"><div><button type="button" class="sback" data-act="profback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Kembali</button>')},
  body(){const me=myAcc();if(!me)return '<div class="card"><p class="empty">Masuk dulu untuk melihat profil.</p></div>';const g=me.guruId&&S.guru.get(me.guruId),r=role().role;
   const pwc=`<form class="card prc${me.mustReset?' prmust':''}" data-form="savepw" autocomplete="off"><h2>${me.mustReset?'Buat password baru':'Ganti password'}</h2>${me.mustReset?'<p class="small prwarn">Akun Anda masih memakai password default. Buat password baru dulu sebelum memakai aplikasi.</p>':''}
    <div class="prf">${fld('Password baru','p_pw1','<input id="p_pw1" type="password" autocomplete="new-password" placeholder="minimal 6 karakter">')}${fld('Ulangi password','p_pw2','<input id="p_pw2" type="password" autocomplete="new-password">')}</div>
@@ -2250,11 +2282,11 @@ VW.profil={keepFocus:true,
   return `<div class="prw"><form class="card prc" data-form="saveprof" autocomplete="off">
    ${photoField('p_foto',me.foto,me)}
    <div class="prf">${fld('Nama','p_nama',`<input id="p_nama" value="${esc(me.nama||'')}" autocomplete="name" required>`)}
-   ${fld('Username','p_user',`<input id="p_user" value="${esc(me.username||'')}" disabled>`)}
+   ${fld('Jenis kelamin','p_jk',jkSel('p_jk',me.jk||(g&&g.jk)||''))}${fld('Username','p_user',`<input id="p_user" value="${esc(me.username||'')}" disabled>`)}
    ${fld('Peran','p_role',`<input id="p_role" value="${esc(ROLEL[r]||'')}" disabled>`)}
    ${fld('No. HP / WhatsApp','p_hp',`<input id="p_hp" type="tel" inputmode="tel" value="${esc(me.hp||(g&&g.hp)||'')}" placeholder="mis. 0812 3456 7890">`)}
    ${fld('Alamat rumah','p_alamat',`<input id="p_alamat" value="${esc(me.alamat||(g&&g.alamat)||'')}" placeholder="Jalan, RT/RW, kelurahan">`)}</div>
-   ${g?`<p class="small mut prn">Nama, nomor HP, alamat, dan foto juga diperbarui di data guru <b>${esc(g.nama)}</b>.</p>`:''}
+   ${g?`<p class="small mut prn">Nama, jenis kelamin, nomor HP, alamat, dan foto juga diperbarui di data guru <b>${esc(g.nama)}</b>.</p>`:''}
    <div class="prb"><button class="btn" type="submit" data-act="saveprof">Simpan profil</button></div></form>
    ${pwc}</div>`}};
 
@@ -2268,9 +2300,9 @@ VW.akun.body=function(){
   ['Guru','Kelas saya dan Honor saya. Hanya bisa mengirim pengingat ke orang tua muridnya.',A.filter(a=>a.role!=='owner'&&!a.admin)]];
  const row=a=>{const i=A.indexOf(a),op=S.akx===a.id,na=a.status==='nonaktif',gn=S.guru.get(a.guruId)?.nama;
   return `<div class="crw${op?' op':''}"><button type="button" class="crh" data-act="akx" data-id="${esc(a.id)}" aria-expanded="${op}">${avHtml(a)}<span class="crn"><b>${esc(a.nama||a.username)}${me&&me.id===a.id?' <span class="akme">Anda</span>':''}</b><small>@${esc(a.username)}${gn?' · '+esc(gn):''}</small></span>${na?'<span class="st berhenti">Nonaktif</span>':''}<svg class="crc mcrc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-  ${op?`<div class="crx akx">${a.role==='owner'?'':`${fld('Data guru','ag_'+i,guruSel('ag_'+i,a.guruId||''))}${fld('Status','as_'+i,`<select id="as_${i}">${opt([['aktif','Aktif'],['nonaktif','Nonaktif']],a.status||'aktif')}</select>`)}<label class="akck"><input type="checkbox" id="ar_${i}"${a.admin?' checked':''}> Jadikan admin</label>`}${a.mustReset?'<p class="small akrs">Menunggu pengguna mengganti password default.</p>':''}<div class="mdb">${me&&me.id===a.id?`<button type="button" class="cbt" data-act="profil">Ubah profil saya</button>`:''}${a.role==='owner'?'':`<button type="button" class="cbt g" data-act="saveakun" data-i="${i}">Simpan</button>`}${me&&me.id===a.id?'':`<button type="button" class="cbt" data-act="rstakun" data-i="${i}">Reset password</button>`}${a.role==='owner'?'':`<button type="button" class="cbt red" data-act="delakun" data-i="${i}">Hapus akun</button>`}</div></div>`:''}</div>`};
+  ${op?`<div class="crx akx">${a.role==='owner'?'':`${fld('Jenis kelamin','ajk_'+i,jkSel('ajk_'+i,a.jk))}${fld('Data guru','ag_'+i,guruSel('ag_'+i,a.guruId||''))}${fld('Status','as_'+i,`<select id="as_${i}">${opt([['aktif','Aktif'],['nonaktif','Nonaktif']],a.status||'aktif')}</select>`)}<label class="akck"><input type="checkbox" id="ar_${i}"${a.admin?' checked':''}> Jadikan admin</label>`}${a.mustReset?'<p class="small akrs">Menunggu pengguna mengganti password default.</p>':''}<div class="mdb">${me&&me.id===a.id?`<button type="button" class="cbt" data-act="profil">Ubah profil saya</button>`:''}${a.role==='owner'?'':`<button type="button" class="cbt g" data-act="saveakun" data-i="${i}">Simpan</button>`}${me&&me.id===a.id?'':`<button type="button" class="cbt" data-act="rstakun" data-i="${i}">Reset password</button>`}${a.role==='owner'?'':`<button type="button" class="cbt red" data-act="delakun" data-i="${i}">Hapus akun</button>`}</div></div>`:''}</div>`};
  const form=`<form class="card akn" data-form="mkakun" autocomplete="off"><div class="akh"><h2>Buat akun guru</h2><button type="button" class="cib" data-act="aknew" aria-label="Tutup">×</button></div>
-  ${fld('Nama','n_nama','<input id="n_nama">')}${fld('Data guru','n_guru',guruSel('n_guru',''))}${fld('Username','n_user','<input id="n_user" autocapitalize="none" autocomplete="off" placeholder="mis. bu.rina">')}
+  ${fld('Nama','n_nama','<input id="n_nama">')}${fld('Jenis kelamin','n_jk',jkSel('n_jk',''))}${fld('Data guru','n_guru',guruSel('n_guru',''))}${fld('Username','n_user','<input id="n_user" autocapitalize="none" autocomplete="off" placeholder="mis. bu.rina">')}
   <label class="akck"><input type="checkbox" id="n_admin"> Jadikan admin</label><p class="aerr" id="nerr"></p>
   <div class="mdb"><button class="cbt g" type="submit" data-act="mkakun">Buat akun</button><span class="small mut">Password awal <b>${DEF_PW}</b>. Pengguna wajib menggantinya saat pertama masuk.</span></div></form>`;
  return `${S.akNew?form:''}<div class="card ccard akc"><div class="akh"><h2>Akun <span class="mcnt">${A.length}</span></h2>${S.akNew?'':`<button type="button" class="cib g" data-act="aknew" aria-label="Buat akun guru"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`}</div>
@@ -2385,7 +2417,7 @@ function restore(d){if(!d?.m)return;try{openModal(d.m.kind,d.m.id,{keep:1});for(
     if (!g) return aerr('Pilih data guru yang ditautkan.', 'nerr');
     btn.disabled = true;
     try {
-      var r = await LH.accounts('create', { username: u, nama: nama, guruId: g, admin: ad });
+      var r = await LH.accounts('create', { username: u, nama: nama, jk: val('n_jk') || ((S.guru.get(g) || {}).jk || ''), guruId: g, admin: ad });
       S.akNew = 0; toolsFor = null; render();
       copyText('Akun ' + (cfg().nama || 'Les Hijau') + '\nAlamat: ' + location.href.split('#')[0] + '\nUsername: ' + u + '\nPassword awal: ' + r.password + '\nMasuk dengan akun ini, lalu buat password baru.');
       toast('Akun dibuat. Pesan berisi username & password disalin.');
@@ -2406,7 +2438,7 @@ function restore(d){if(!d?.m)return;try{openModal(d.m.kind,d.m.id,{keep:1});for(
       if (act === 'saveakun') {
         var g = val('ag_' + i);
         if (x.role !== 'owner' && !g) { toast('Pilih data guru yang ditautkan.'); return; }
-        await LH.accounts('update', { username: x.username, admin: chk('ar_' + i), guruId: g, status: val('as_' + i) || 'aktif' });
+        await LH.accounts('update', { username: x.username, jk: val('ajk_' + i), admin: chk('ar_' + i), guruId: g, status: val('as_' + i) || 'aktif' });
         toast('Akun disimpan.');
       }
       if (act === 'rstakun') {
@@ -2432,7 +2464,7 @@ function restore(d){if(!d?.m)return;try{openModal(d.m.kind,d.m.id,{keep:1});for(
     var me = myAcc(); if (!me) return;
     var nama = val('p_nama').trim(); if (!nama) { toast('Nama wajib diisi.'); return; }
     var fo = await resolveFoto('p_foto', me, nama);
-    try { await LH.profile(Object.assign({ nama: nama, hp: val('p_hp').trim(), alamat: val('p_alamat').trim() }, fo)); whoSig = null; toast('Profil disimpan.'); if (document.activeElement) document.activeElement.blur(); render(); }
+    try { await LH.profile(Object.assign({ nama: nama, jk: val('p_jk'), hp: val('p_hp').trim(), alamat: val('p_alamat').trim() }, fo)); whoSig = null; toast('Profil disimpan.'); if (document.activeElement) document.activeElement.blur(); render(); }
     catch (e) { toast(e.message); }
   };
 
@@ -2467,6 +2499,60 @@ function restore(d){if(!d?.m)return;try{openModal(d.m.kind,d.m.id,{keep:1});for(
   // mode lokal tidak dipakai di versi terpasang
   try { local = false; } catch (e) {}
   if (!LH.conn()) setTimeout(checkSetup, 300);
+
+  /* ---------- tombol kembali di HP ----------
+   * Kembali menutup jendela/pop-up yang terbuka, lalu mundur ke halaman
+   * sebelumnya. Di halaman paling awal muncul pesan; tekan sekali lagi
+   * dalam 2 detik untuk keluar. */
+  (function () {
+    var MSG = 'Tekan tombol kembali sekali lagi untuk keluar', lastRoot = 0, rearm = null;
+    function closeInner(dry) {
+      var cd = document.getElementById('cropdlg');
+      if (cd && cd.open) { if (!dry) { var cb = cd.querySelector('[data-cp="no"]'); if (cb) cb.click(); else cd.close(); } return true; }
+      var od = document.querySelector('dialog[open]:not(#dlg):not(#cropdlg)');
+      if (od) { if (!dry) od.close(); return true; }
+      var md = document.getElementById('dlg');
+      if (md && md.open) { if (!dry) closeModal(); return true; }
+      var um = document.getElementById('umenu');
+      if (um && !um.hidden) { if (!dry) um.hidden = true; return true; }
+      if (S.rgo || S.fdd) { if (!dry) { S.rgo = false; S.rgA = null; S.fdd = null; render(); } return true; }
+      if (S.view === 'pengaturan' && S.setSec && !setWide()) { if (!dry) { S.setSec = null; toolsFor = null; render(); window.scrollTo(0, 0); } return true; }
+      return false;
+    }
+    // Pindah halaman hanya bila alamat benar-benar berubah
+    removeEventListener('hashchange', route);
+    addEventListener('hashchange', function () { if (location.hash.slice(1) === S.view) return; route(); });
+    // Tombol Kembali di halaman profil mundur lewat riwayat
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-act="profback"]');
+      if (!a || !S.profBack || S.profBack === 'profil' || (history.state && history.state.lh)) return;
+      e.preventDefault(); e.stopPropagation(); history.back();
+    }, true);
+
+    var C = window.Capacitor, App = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.App;
+    if (App) {
+      // Aplikasi Android (APK)
+      App.addListener('backButton', function (ev) {
+        if (closeInner()) return;
+        if (ev && ev.canGoBack) { history.back(); return; }
+        var now = Date.now();
+        if (now - lastRoot < 2000) { App.exitApp(); return; }
+        lastRoot = now; toast(MSG);
+      });
+      return;
+    }
+    // Web / aplikasi yang dipasang dari browser
+    try { history.replaceState({ lh: 'base' }, ''); history.pushState({ lh: 'guard' }, ''); } catch (e) { return; }
+    addEventListener('popstate', function (e) {
+      var st = e.state || {};
+      // Tutup pop-up dulu; alamat dikembalikan sebelum tampilan digambar ulang
+      if (closeInner(true)) { history.pushState(st.lh === 'base' ? { lh: 'guard' } : null, '', '#' + S.view); closeInner(); return; }
+      if (st.lh !== 'base') return;
+      // Halaman paling awal: sekali lagi dalam 2 detik untuk keluar
+      toast(MSG); clearTimeout(rearm);
+      rearm = setTimeout(function () { if (history.state && history.state.lh === 'base') history.pushState({ lh: 'guard' }, ''); }, 2000);
+    });
+  })();
 })();
 
 const H=window.claude?.hot;
