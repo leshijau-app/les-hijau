@@ -32,12 +32,30 @@ jobs:
         run: npm run android:icons
       - name: Copy web files
         run: npx cap sync android
-      - name: Build debug APK
+      # APK ditandatangani dengan kunci tetap dari GitHub Secrets, supaya setiap
+      # versi baru bisa langsung dipasang di atas aplikasi lama di HP.
+      # Secret: ANDROID_KEYSTORE_BASE64 dan ANDROID_KEYSTORE_PASSWORD (alias: leshijau).
+      - name: Build APK
         working-directory: android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../les-hijau.apk
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            ./gradlew assembleRelease --no-daemon
+            printf %s "$KS_B64" | base64 -d > "$RUNNER_TEMP/leshijau.jks"
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/leshijau.jks" --ks-key-alias leshijau \
+              --ks-pass env:KS_PASS --key-pass env:KS_PASS --out ../les-hijau.apk "$RUNNER_TEMP/aligned.apk"
+            rm -f "$RUNNER_TEMP/leshijau.jks"
+            "$BT/apksigner" verify --print-certs ../les-hijau.apk | grep -i "SHA-256"
+          else
+            echo "::warning::Secret kunci APK belum diisi. APK memakai kunci sementara dan tidak bisa dipasang di atas versi lama."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../les-hijau.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: les-hijau-apk
