@@ -25,8 +25,8 @@ var PW_ROUNDS = 1000;
 // Kolom yang mudah dibaca untuk setiap tab. Kolom teknis selalu di depan:
 // key | updatedAt | deleted | updatedBy | syncedAt | json
 var TABS = {
-  murid:  ['induk', 'nama', 'kat', 'lokasi', 'sekolah', 'kelas', 'ortu', 'hp', 'alamat', 'tarif', 'guru_nama', 'status', 'masuk'],
-  guru:   ['nama', 'hp', 'alamat', 'kat', 'lokasi', 'mapel', 'honor', 'status'],
+  murid:  ['induk', 'nama', 'jk', 'kat', 'lokasi', 'sekolah', 'kelas', 'ortu', 'hp', 'alamat', 'tarif', 'guru_nama', 'status', 'masuk'],
+  guru:   ['nama', 'jk', 'hp', 'alamat', 'kat', 'lokasi', 'mapel', 'honor', 'status'],
   bayar:  ['per', 'tgl', 'murid_nama', 'tipe', 'spp', 'daftar', 'buku', 'lain', 'total', 'metode', 'petugas', 'ket', 'bukti'],
   keluar: ['per', 'tgl', 'kat', 'jml', 'ket', 'guru_nama', 'lokasi', 'bukti'],
   config: [],
@@ -125,6 +125,7 @@ function strip_(a, keepSecret) {
   Object.keys(a).forEach(function (k) { if (k !== '_row' && (keepSecret || (k !== 'hash' && k !== 'salt'))) o[k] = a[k]; });
   return o;
 }
+function jk_(v) { return v === 'L' || v === 'P' ? v : ''; }
 function pub_(a) {
   var o = strip_(a, false);
   o.id = 'u_' + a.username;
@@ -196,7 +197,7 @@ function accounts_(user, req) {
       if (!UNAME.test(u)) return { ok: false, error: 'input', message: 'Username 3–24 karakter: huruf kecil, angka, titik, atau garis bawah.' };
       if (a) return { ok: false, error: 'input', message: 'Username sudah dipakai.' };
       var salt = rand_().slice(0, 32);
-      a = { username: u, nama: String(req.nama || u).slice(0, 80), role: 'guru', admin: !!req.admin, guruId: String(req.guruId || ''), status: 'aktif', mustReset: true, salt: salt, hash: pwHash_(DEFAULT_PW, salt), at: Date.now() };
+      a = { username: u, nama: String(req.nama || u).slice(0, 80), jk: jk_(req.jk), role: 'guru', admin: !!req.admin, guruId: String(req.guruId || ''), status: 'aktif', mustReset: true, salt: salt, hash: pwHash_(DEFAULT_PW, salt), at: Date.now() };
       accSave_(t, a);
       return { ok: true, account: pub_(a), password: DEFAULT_PW };
     }
@@ -206,6 +207,7 @@ function accounts_(user, req) {
         if ('admin' in req) a.admin = !!req.admin;
         if ('guruId' in req) a.guruId = String(req.guruId || '');
         if ('status' in req) a.status = req.status === 'nonaktif' ? 'nonaktif' : 'aktif';
+        if ('jk' in req) a.jk = jk_(req.jk);
       }
       if (req.nama) a.nama = String(req.nama).slice(0, 80);
       a.at = Date.now(); accSave_(t, a);
@@ -241,6 +243,7 @@ function profile_(user, req) {
     var t = accAll_(), a = t.map[user.username];
     if (!a) return { ok: false, error: 'notfound' };
     ['nama', 'hp', 'alamat'].forEach(function (k) { if (k in req) a[k] = String(req[k] || '').slice(0, 200); });
+    if ('jk' in req) a.jk = jk_(req.jk);
     if ('foto' in req) a.foto = String(req.foto || '').slice(0, 40000);
     if ('fotoDrive' in req) a.fotoDrive = req.fotoDrive || null;
     a.at = Date.now(); accSave_(t, a);
@@ -249,7 +252,7 @@ function profile_(user, req) {
       var g = readTab_('guru'), cur = g.map[a.guruId];
       if (cur && !cur.deleted) {
         var d = cur.data, now = Date.now();
-        d.nama = a.nama || d.nama; if (a.hp) d.hp = a.hp; if (a.alamat) d.alamat = a.alamat;
+        d.nama = a.nama || d.nama; if (a.jk) d.jk = a.jk; if (a.hp) d.hp = a.hp; if (a.alamat) d.alamat = a.alamat;
         if ('foto' in req) { d.foto = a.foto; d.fotoDrive = a.fotoDrive || null; }
         var row = [a.guruId, now, false, user.username, now, JSON.stringify(d)].concat(readable_('guru', d, null));
         g.sh.getRange(cur.row, 1, 1, row.length).setValues([row]);
